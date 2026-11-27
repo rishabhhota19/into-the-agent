@@ -38,18 +38,28 @@ function navigate(exp: Experience, path: string): void {
     if (k >= 0) void exp.travelTo(k, slug);
   };
   // A hash that names a chamber (skills, education, achievements…) wins: the written site keeps those on one page.
-  if (item && exp.chapters.some((c) => c.id === item)) go(item, undefined);
-  else if (seg.length === 0 || clean === '/3d') go('home');
-  else if (seg[0] === 'projects') {
-    if (seg[1]) void exp.goToProject(seg[1]);
-    else go('projects');
-  } else if (seg[0] === 'publications') go('research', seg[1] ?? item);
-  else if (seg[0] === 'experience') go('experience');
-  else if (seg[0] === 'services') go('services');
-  else if (seg[0] === 'blog') go('writing', seg[1]);
-  else if (seg[0] === 'resume') go('contact');
-  else location.assign(PORTFOLIO.replace(/\/$/, '') + path);
+  if (item && exp.chapters.some((c) => c.id === item)) return go(item, undefined);
+  if (seg.length === 0 || clean === '/3d') return go('home');
+  const chamber = CHAMBER_OF[seg[0] ?? ''];
+  if (!chamber) return location.assign(PORTFOLIO.replace(/\/$/, '') + path);
+  // Dumbledore points either at a whole section (/projects) or at one thing in it: its own page (/projects/<slug>,
+  // /blog/<slug>) or its tile (/experience#<slug>, /services#<slug>). One thing lands on that thing, for every kind:
+  // a project opens its window; the rest fly to the chamber and stop at the item. (Experience and services used to
+  // drop the item and stop at the chamber's door.)
+  const one = seg[1] ?? item;
+  if (chamber === 'projects' && one) void exp.goToProject(one);
+  else go(chamber, one);
 }
+
+/** The written site's sections → the chambers that hold the same items (same slugs as its pages and anchors). */
+const CHAMBER_OF: Record<string, string> = {
+  projects: 'projects',
+  publications: 'research',
+  experience: 'experience',
+  services: 'services',
+  blog: 'writing',
+  resume: 'contact',
+};
 
 if (experience) {
   const exp = experience;
