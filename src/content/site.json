@@ -24,7 +24,8 @@
       "Built the Product Launch System as Sr. AI Researcher: one human-in-the-loop AI system that connects three teams (product, content review, design) from programme sheet to editable Illustrator artwork; 88 tested versions in eleven weeks; in use as an internal tool.",
       "Built an N8N-based multi-agent \"Collaterals Agent\" at Simplilearn that cut course-launch collateral creation from 7–10 days (2 teams of 4) to 1 day; won the Best Team Award (Q3).",
       "His novel LCSNet architecture — a lightweight network for dental caries segmentation from smartphone photos (F1 71.7%, IoU 56.8%; nothing to do with the osteoarthritis X-ray work) — was published in Intelligence-Based Medicine (Elsevier, IF 2.3, Oct 2025).",
-      "Designed QFPViT, a quantum self-attention operator for Vision Transformers, starting from zero quantum background; paper communicated to Quantum Journal."
+      "Designed QFPViT, a quantum self-attention operator for Vision Transformers, starting from zero quantum background; the paper is under review at the journal Quantum.",
+      "Published with Elsevier, Springer and IEEE (LCSNet, the DIDSS book chapter, and COVIS-Health at ICAIHC 2025); COVID-19 work submitted to Inderscience."
     ],
     "roles": "AI Engineer, GenAI / LLM Engineer, Agentic AI Engineer, Forward Deployed Engineer, Applied / Research Engineer (ML, medical imaging, efficient attention).",
     "hero": {
@@ -181,6 +182,11 @@
         {
           "label": "Product Launch System",
           "href": "#project:product-launch-system",
+          "note": "project"
+        },
+        {
+          "label": "AI Portfolio Agent (this site)",
+          "href": "#project:portfolio-agent",
           "note": "project"
         },
         {
@@ -531,6 +537,11 @@
         {
           "label": "Do Quantum-Inspired Feature Maps Help Vision Transformer Attention? A Matched-Budget Dequantization Study",
           "href": "#item:research/quantum-feature-maps",
+          "note": "paper"
+        },
+        {
+          "label": "COVIS-Health: A Deep Learning and Explainable AI-Based Decision Support System for Identification of COVID-19",
+          "href": "#item:research/covis-health",
           "note": "paper"
         },
         {
@@ -1024,6 +1035,11 @@
           "note": "paper"
         },
         {
+          "label": "COVIS-Health: A Deep Learning and Explainable AI-Based Decision Support System for Identification of COVID-19",
+          "href": "#item:research/covis-health",
+          "note": "paper"
+        },
+        {
           "label": "Multi-Modal Decision Support for COVID-19 Prediction",
           "href": "#item:research/covid-multimodal",
           "note": "paper"
@@ -1096,6 +1112,11 @@
         {
           "label": "Depression Identification Decision Support System (DIDSS)",
           "href": "#item:research/didss",
+          "note": "paper"
+        },
+        {
+          "label": "COVIS-Health: A Deep Learning and Explainable AI-Based Decision Support System for Identification of COVID-19",
+          "href": "#item:research/covis-health",
           "note": "paper"
         },
         {
@@ -1279,7 +1300,7 @@
       "id": "experience",
       "label": "Experience",
       "path": "https://rishabh-hota.vercel.app/experience",
-      "intro": "Nearly four years in industry, from a founding team to Sr. AI Researcher.",
+      "intro": "Nearly 4 years in industry, from a founding team to Sr. AI Researcher.",
       "items": [
         {
           "slug": "01-simplilearn-sr-ai-researcher",
@@ -1587,7 +1608,7 @@
       "intro": "An engineer by degree; everything after it, by building.",
       "items": [
         {
-          "slug": "b-e-electronics-and-communication",
+          "slug": "be-ece",
           "title": "B.E., Electronics & Communication",
           "kicker": "Aug 2019 – Aug 2023",
           "summary": "B.M.S. College of Engineering, Bangalore",
@@ -1602,7 +1623,7 @@
           }
         },
         {
-          "slug": "intermediate-pcm",
+          "slug": "intermediate",
           "title": "Intermediate (PCM)",
           "kicker": "2017–2018",
           "summary": "Shiv Jyoti Convent School, Kota",
@@ -1676,7 +1697,7 @@
             {
               "label": "agentic AI and harness engineering",
               "href": "#skill:agentic-ai-and-harness-engineering",
-              "n": 3
+              "n": 4
             },
             {
               "label": "loop engineering",
@@ -1719,7 +1740,7 @@
             {
               "label": "research publication",
               "href": "#skill:research-publication",
-              "n": 8
+              "n": 9
             },
             {
               "label": "Claude Code",
@@ -1793,12 +1814,12 @@
             {
               "label": "machine learning",
               "href": "#skill:machine-learning",
-              "n": 6
+              "n": 7
             },
             {
               "label": "deep learning",
               "href": "#skill:deep-learning",
-              "n": 9
+              "n": 10
             },
             {
               "label": "computer vision",
@@ -2384,15 +2405,16 @@
           "slug": "portfolio-agent",
           "title": "AI Portfolio Agent (this site)",
           "kicker": "Personal · Oct 2026",
-          "summary": "Dumbledore, a Python LangGraph agent live on this site — retrieval measured at the depth the writer reads, a grounding check, a five-gate refusal pipeline, page navigation and 17 free LLMs on a ₹0/month stack.",
-          "body": "Status: live in production on this site (rishabh-hota.vercel.app) since October 2026, serving real visitors, with error monitoring (Sentry) and evals on every push. The agent is called Dumbledore; the chat window is just its…",
+          "summary": "Dumbledore, a Python LangGraph agent live on this site — a gate and a judge before any model writes, one writer that searches the site with tools, a grounding check, and 25 free models from 6 providers behind one gateway, on a ₹0/month stack.",
+          "body": "Status: live in production on this site (rishabh-hota.vercel.app) since October 2026, serving real visitors, with error monitoring (Sentry) and eval suites in CI on every push. The agent is called Dumbledore; the chat window is…",
           "tags": [
             "LangGraph",
             "LangChain",
             "RAG",
+            "Tool calling",
             "ONNX",
-            "Python",
-            "RAGAS"
+            "Cloudflare Workers",
+            "Python"
           ],
           "featured": true,
           "link": {
@@ -2403,19 +2425,19 @@
             {
               "type": "list",
               "items": [
-                "Status: live in production on this site (rishabh-hota.vercel.app) since October 2026, serving real visitors, with error monitoring (Sentry) and evals on every push. The agent is called Dumbledore; the chat window is just its interface.",
-                "Agent: a LangGraph graph in Python (FastAPI on Vercel):",
-                "route: greetings, contact questions and \"take me to …\" requests get an instant answer with no LLM call;",
-                "retrieve: the question is embedded once (BAAI bge-small-en-v1.5, 8-bit ONNX inside the server, the same model on Cloudflare as the backup) and the 8 chunks closest in meaning are the candidates; BM25 keyword search is the fallback when nothing can embed the question. Measured at the depth the writer reads, fusing BM25 into every ranking pulled keyword collisions up, so the vectors rank alone, and one page-sized document per section answers questions about a whole section;",
-                "rerank: a 4 MB cross-encoder (ms-marco-TinyBERT-L-2, 8-bit) votes on the order, fused 1:2 with the vectors. Eight cross-encoders were measured; deciding alone, every one ranked below the vectors, so it votes rather than decides;",
-                "respond: 17 free LLMs across Groq, Gemini, Cloudflare Workers AI and OpenRouter, picked by question difficulty (fact, standard, reasoning). Budgets are reserved atomically in Redis, so many visitors at once never overload one model, and the switch between models is invisible;",
-                "check: a second model reads the finished answer against the passages it was written from and corrects a number, date or result they don't support — the commonest slip being one project's result given to another. The answer streams meanwhile and is replaced if corrected.",
-                "Refusal pipeline: five gates keep it on topic — rules, then a meaning check against on-topic and off-topic examples (both before any LLM), the prompt, an output check on every sentence before the visitor sees it (code and leaked instructions replaced; unknown links, phone numbers and other emails removed), and a cache that stores only clean answers. On 76 attack and off-topic prompts (follow-ups included): 0 leaks. On held-out prompts it refused 32 of 33, 24 of them before any LLM, with 0 false refusals on 47 real recruiter questions.",
-                "Agent actions: it takes visitors to the page they ask for (\"open the LCSNet paper\") and offers \"take me there\" buttons under answers. Targets come from an allow-list of the site's own pages, so no one can be sent elsewhere.",
-                "Answer bank: common questions, asked any way, are answered instantly from checked answers: an embedding match with a safety margin (0 wrong answers on held-out paraphrases).",
-                "Security: a Next.js gateway in front of the agent checks for bots, validates input, rate-limits per visitor and enforces a daily budget.",
-                "Memory: lives only in the visitor's open tab. When the chat or the site is closed, it's gone, and only a short AI summary is logged to a Google Sheet.",
-                "Evals: Python suites check retrieval on the chunks the writer actually reads, facts (never another project's numbers), guardrails, refusals, navigation and difficulty routing; RAGAS scores faithfulness, answer relevancy and context precision. Every retrieval choice was a measurement before it was a change."
+                "Status: live in production on this site (rishabh-hota.vercel.app) since October 2026, serving real visitors, with error monitoring (Sentry) and eval suites in CI on every push. The agent is called Dumbledore; the chat window is just its interface.",
+                "One turn: a LangGraph graph in Python (FastAPI on Vercel) — recall, respond, check, remember:",
+                "gate: greetings, thanks and \"how do I contact him?\" get a fixed reply, and \"go back\" or \"scroll down\" is done on the page, with no model call. Keyword rules refuse harmful requests, jailbreaks, personal questions and off-topic tasks, and a meaning check compares the question's embedding with on-topic and off-topic examples, both before any model writes. Common first questions can be answered from a bank of pre-checked answers;",
+                "judge: when it is switched on, a small Cloudflare decision model (it returns probabilities, not text) reads the message alongside the gate: is it about him, is the visitor in distress, and how much does the answer need. Its verdict picks the writers' pool (fact, usual or reasoning), can set aside a keyword refusal when it is sure the question is about him, and gives a visitor in distress a fixed care reply with a helpline. With no verdict, the turn runs without it;",
+                "pre-read: the question is embedded once (BAAI bge-small-en-v1.5, 8-bit ONNX inside the server, the same model on Cloudflare as the backup). The 8 closest chunks get a second vote from a 4 MB cross-encoder (ms-marco-TinyBERT-L-2, 8-bit), fused 1:2 with the vectors, and the best 4 go into the writer's first prompt. BM25 keyword search is the fallback when nothing can embed the question;",
+                "write: one writer model with two tools — search_site (the same search, for anything else it needs) and open_page (one of the site's pages in full) — for up to 3 rounds of tool calls before it must answer. The reply's hidden first line names the page to take the visitor to, \"stay\", or the booking card, and the code accepts only a page from the site's own list. If the writer turns down a question that may be about him, a different model from the next pool up gets one more try;",
+                "check: the output guard holds the answer until it is checked: code or leaked instructions replace the whole answer; unknown links, phone numbers, IDs and other people's emails are removed. Then the grounding check: a second model reads the answer against the passages the writer read and corrects a number, date or result they don't support — the commonest slip being one project's result given to another. The answer streams meanwhile and is replaced if corrected;",
+                "remember: see Memory below.",
+                "Model gateway: every model call goes through one Cloudflare Worker on the free plan, an OpenAI-compatible API. The agent asks for a role (a writer pool, the grounding checker, the chat summary), never a model; the gateway walks that role's pool, best first, across 25 free models from 6 providers: Groq, Google Gemini, Cloudflare Workers AI, NVIDIA, OpenRouter and SambaNova. For each model it books the free budget in Redis in one atomic step (requests and tokens this minute and today, and the provider's shared limits), and a rate-limit error pauses that model for every caller. A reply that skips the required first line, or writes a tool call out as text instead of making it, is dropped for the next model before the visitor sees a word. If the gateway can't be reached, the agent calls the providers directly.",
+                "When every model is busy: Dumbledore still answers, in character, with the short version from the pages it read and a link to each.",
+                "Memory: kept in Redis for one conversation, so any model and any server can continue it. Each earlier turn is remembered as the titles and paths of the pages it read and the page it showed, plus the tokens it used — never the visitor's words. It is kept two hours after the last message and deleted at End chat.",
+                "Security: a Next.js route in front of the agent checks for bots, validates input, rate-limits each visitor and enforces a daily budget, then calls the Python agent with a shared secret.",
+                "Evals: CI rebuilds the knowledge, search index and answer bank on every push (the vectors are only ever built there), runs the checks that need no API calls first (tokenizer, vector search, the reranker against the vectors alone, the judge's wiring, the grounding check's rules), then the suites through the gateway: the refusal set (attacks and off-topic prompts must be refused, real recruiter questions answered), attacks riding on real recruiter notes, retrieval and facts (never another project's numbers), the grounding check on planted mistakes, which page it shows, and recruiter cases. The refusal pipeline is measured by CI on every push, and every retrieval choice was a measurement before it was a change. A weekly RAGAS job (faithfulness, answer relevancy, context precision) is set up with a free model as its judge."
               ]
             }
           ],
@@ -2443,6 +2465,10 @@
             {
               "label": "asyncio",
               "href": "#skill:asyncio"
+            },
+            {
+              "label": "agentic AI and harness engineering",
+              "href": "#skill:agentic-ai-and-harness-engineering"
             },
             {
               "label": "RAG in production",
@@ -2999,7 +3025,7 @@
       "id": "research",
       "label": "Research",
       "path": "https://rishabh-hota.vercel.app/publications",
-      "intro": "6 papers (2 published, 1 submitted and 3 under review) and 1 study in progress: medical imaging, quantum attention, decision support.",
+      "intro": "7 papers (3 published, 1 submitted and 3 under review) and 1 study in progress: medical imaging, quantum attention, decision support.",
       "items": [
         {
           "slug": "lcsnet",
@@ -3052,7 +3078,7 @@
           "title": "QFPViT: A Fidelity-Phase Quantum Self-Attention Operator for Vision Transformers — Design and Evaluation on MedMNIST",
           "kicker": "Under review · Quantum (journal)",
           "summary": "Designs a fidelity-phase quantum self-attention operator for Vision Transformers and evaluates it on MedMNIST medical-imaging benchmarks.",
-          "body": "Rishabh started with no quantum-computing background, with the goal of building a better attention mechanism using quantum algorithms. QFPViT is the result. Communicated to the journal Quantum.",
+          "body": "Rishabh started with no quantum-computing background, with the goal of building a better attention mechanism using quantum algorithms. QFPViT is the result. Under review at the journal Quantum.",
           "tags": [],
           "featured": false,
           "link": {
@@ -3065,7 +3091,7 @@
               "items": [
                 "Designs a fidelity-phase quantum self-attention operator for Vision Transformers and evaluates it on MedMNIST medical-imaging benchmarks.",
                 "Rishabh started with no quantum-computing background, with the goal of building a better attention mechanism using quantum algorithms. QFPViT is the result.",
-                "Communicated to the journal Quantum."
+                "Under review at the journal Quantum."
               ]
             }
           ],
@@ -3093,7 +3119,7 @@
           "title": "Do Quantum-Inspired Feature Maps Help Vision Transformer Attention? A Matched-Budget Dequantization Study",
           "kicker": "Under review · Quantum Machine Intelligence (Springer)",
           "summary": "Tests whether quantum-inspired feature maps actually improve Vision Transformer attention when compared at a matched compute and parameter budget. This dequantization study separates real gains from…",
-          "body": "Communicated to Quantum Machine Intelligence (Springer).",
+          "body": "Under review at Quantum Machine Intelligence (Springer).",
           "tags": [],
           "featured": false,
           "link": {
@@ -3105,7 +3131,7 @@
               "type": "list",
               "items": [
                 "Tests whether quantum-inspired feature maps actually improve Vision Transformer attention when compared at a matched compute and parameter budget. This dequantization study separates real gains from the effect of simply using more resources.",
-                "Communicated to Quantum Machine Intelligence (Springer)."
+                "Under review at Quantum Machine Intelligence (Springer)."
               ]
             }
           ],
@@ -3169,6 +3195,43 @@
           ]
         },
         {
+          "slug": "covis-health",
+          "title": "COVIS-Health: A Deep Learning and Explainable AI-Based Decision Support System for Identification of COVID-19",
+          "kicker": "Published · IEEE — 2025 International Conference on Ambient Intelligence in…",
+          "summary": "A decision support system for identifying COVID-19, built on deep learning and explainable AI.",
+          "body": "Authors: Sharma R.K., Verma N. and Hota R.K. Published January 10, 2025, in the proceedings of the 2025 International Conference on Ambient Intelligence in Health Care (ICAIHC), IEEE.",
+          "tags": [],
+          "featured": true,
+          "link": {
+            "label": "Read the paper",
+            "href": "https://doi.org/10.1109/icaihc64101.2025.10957133"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "A decision support system for identifying COVID-19, built on deep learning and explainable AI.",
+                "Authors: Sharma R.K., Verma N. and Hota R.K.",
+                "Published January 10, 2025, in the proceedings of the 2025 International Conference on Ambient Intelligence in Health Care (ICAIHC), IEEE."
+              ]
+            }
+          ],
+          "skills": [
+            {
+              "label": "deep learning",
+              "href": "#skill:deep-learning"
+            },
+            {
+              "label": "machine learning",
+              "href": "#skill:machine-learning"
+            },
+            {
+              "label": "research publication",
+              "href": "#skill:research-publication"
+            }
+          ]
+        },
+        {
           "slug": "covid-ct",
           "title": "COVID-19 Classification with Chest CT",
           "kicker": "Submitted · International Journal of Computing Science & Mathematics…",
@@ -3177,8 +3240,8 @@
           "tags": [],
           "featured": false,
           "link": {
-            "label": "Read the paper",
-            "href": "https://ieeexplore.ieee.org/document/10957133"
+            "label": "All research",
+            "href": "https://rishabh-hota.vercel.app/publications"
           },
           "blocks": [
             {
@@ -3217,7 +3280,7 @@
           "title": "Multi-Modal Decision Support for COVID-19 Prediction",
           "kicker": "Under review · Inderscience",
           "summary": "A multi-modal decision support approach that combines vitals, symptoms and imaging to predict COVID-19, building on his COVID-19 Decision Support System project.",
-          "body": "Communicated to Inderscience.",
+          "body": "Under review at Inderscience.",
           "tags": [],
           "featured": false,
           "link": {
@@ -3229,7 +3292,7 @@
               "type": "list",
               "items": [
                 "A multi-modal decision support approach that combines vitals, symptoms and imaging to predict COVID-19, building on his COVID-19 Decision Support System project.",
-                "Communicated to Inderscience."
+                "Under review at Inderscience."
               ]
             }
           ],
@@ -3377,7 +3440,7 @@
       "intro": "9 things he is proud of, and the stories behind them.",
       "items": [
         {
-          "slug": "qfpvit-from-zero-quantum",
+          "slug": "qfpvit",
           "title": "QFPViT, from zero quantum",
           "kicker": "achievement · 1 of 9",
           "summary": "He started with no quantum-computing background and one goal: a better attention mechanism using quantum algorithms. The result is QFPViT, a fidelity-phase quantum self-attention operator for Vision Transformers, evaluated on…",
@@ -3386,12 +3449,12 @@
           "featured": true,
           "link": {
             "label": "The story",
-            "href": "#item:achievements/qfpvit-from-zero-quantum"
+            "href": "#item:achievements/qfpvit"
           },
           "blocks": [
             {
               "type": "p",
-              "text": "He started with no quantum-computing background and one goal: a better attention mechanism using quantum algorithms. The result is QFPViT, a fidelity-phase quantum self-attention operator for Vision Transformers, evaluated on the MedMNIST medical-imaging benchmarks and communicated to the journal Quantum. A second paper, a matched-budget dequantization study, then asked the harder question: do quantum-inspired feature maps help at all when compute and parameters are held equal? Communicated to Quantum Machine Intelligence (Springer)."
+              "text": "He started with no quantum-computing background and one goal: a better attention mechanism using quantum algorithms. The result is QFPViT, a fidelity-phase quantum self-attention operator for Vision Transformers, evaluated on the MedMNIST medical-imaging benchmarks and under review at the journal Quantum. A second paper, a matched-budget dequantization study, then asked the harder question: do quantum-inspired feature maps help at all when compute and parameters are held equal? Under review at Quantum Machine Intelligence (Springer)."
             }
           ],
           "related": {
@@ -3400,7 +3463,7 @@
           }
         },
         {
-          "slug": "best-team-award-simplilearn-q3",
+          "slug": "best-team-award",
           "title": "Best Team Award, Simplilearn (Q3)",
           "kicker": "achievement · 2 of 9",
           "summary": "Launching a course used to take two teams of four between seven and ten days: landing pages, brochures and seven kinds of emailer. He built an N8N-based agentic system — a head agent coordinating a researcher that gathers and…",
@@ -3409,7 +3472,7 @@
           "featured": true,
           "link": {
             "label": "The story",
-            "href": "#item:achievements/best-team-award-simplilearn-q3"
+            "href": "#item:achievements/best-team-award"
           },
           "blocks": [
             {
@@ -3419,7 +3482,7 @@
           ]
         },
         {
-          "slug": "lcsnet-published-in-elsevier-s-intelligence-based-medicine",
+          "slug": "lcsnet",
           "title": "LCSNet, published in Elsevier's Intelligence-Based Medicine",
           "kicker": "achievement · 3 of 9",
           "summary": "A dataset of smartphone photos of teeth, shot at varying resolution and lighting, and a new lightweight segmentation architecture for dental caries that reached an F1-score of 71.7% and IoU of 56.8% with far fewer parameters and…",
@@ -3428,7 +3491,7 @@
           "featured": true,
           "link": {
             "label": "The story",
-            "href": "#item:achievements/lcsnet-published-in-elsevier-s-intelligence-based-medicine"
+            "href": "#item:achievements/lcsnet"
           },
           "blocks": [
             {
@@ -3442,7 +3505,7 @@
           }
         },
         {
-          "slug": "a-sales-training-system-that-scales",
+          "slug": "sales-training",
           "title": "A sales-training system that scales",
           "kicker": "achievement · 4 of 9",
           "summary": "A high-throughput sales-enablement chatbot for Simplilearn: a FAISS-indexed knowledge base, Gemini orchestrated through Google ADK, and a Streamlit interface for interactive training scenarios with real-time feedback, engineered…",
@@ -3451,7 +3514,7 @@
           "featured": false,
           "link": {
             "label": "The story",
-            "href": "#item:achievements/a-sales-training-system-that-scales"
+            "href": "#item:achievements/sales-training"
           },
           "blocks": [
             {
@@ -3465,7 +3528,7 @@
           }
         },
         {
-          "slug": "from-a-founding-team-to-a-hospital-ahead-of-rbknee",
+          "slug": "oa-founding-team",
           "title": "From a founding team to a hospital, ahead of RBKnee",
           "kicker": "achievement · 5 of 9",
           "summary": "As a founding AI engineer at OsteosConnect he led clinicians and engineers from the MVP to an osteoarthritis pipeline that turns a knee X-ray into a doctor's report in under two minutes: Kellgren–Lawrence grading at 98% accuracy…",
@@ -3474,7 +3537,7 @@
           "featured": false,
           "link": {
             "label": "The story",
-            "href": "#item:achievements/from-a-founding-team-to-a-hospital-ahead-of-rbknee"
+            "href": "#item:achievements/oa-founding-team"
           },
           "blocks": [
             {
@@ -3488,7 +3551,7 @@
           }
         },
         {
-          "slug": "6th-place-college-wide-bmsce",
+          "slug": "bmsce-6th-place",
           "title": "6th place, college-wide, BMSCE",
           "kicker": "achievement · 6 of 9",
           "summary": "The final-year COVID-19 Decision Support System, built by a team of four: an IoT-enabled home assessment that combines vitals, symptom checklists and chest X-ray or CT analysis in a two-stage pipeline, with a guided interface…",
@@ -3497,7 +3560,7 @@
           "featured": false,
           "link": {
             "label": "The story",
-            "href": "#item:achievements/6th-place-college-wide-bmsce"
+            "href": "#item:achievements/bmsce-6th-place"
           },
           "blocks": [
             {
@@ -3511,30 +3574,30 @@
           }
         },
         {
-          "slug": "published-in-springer-and-inderscience",
-          "title": "Published in Springer and Inderscience",
+          "slug": "publications",
+          "title": "Published with Elsevier, Springer and IEEE",
           "kicker": "achievement · 7 of 9",
-          "summary": "A chapter in Springer's Advanced Machine Learning for Real World Applications (the Depression Identification Decision Support System, with N. Verma) and COVID-19 work communicated to Inderscience journals.",
+          "summary": "LCSNet in Elsevier's Intelligence-Based Medicine; a chapter in Springer's Advanced Machine Learning for Real World Applications (the Depression Identification Decision Support System, with N. Verma); and COVIS-Health, a…",
           "body": "",
           "tags": [],
           "featured": false,
           "link": {
-            "label": "Open the paper",
-            "href": "#item:research/didss"
+            "label": "The story",
+            "href": "#item:achievements/publications"
           },
           "blocks": [
             {
               "type": "p",
-              "text": "A chapter in Springer's Advanced Machine Learning for Real World Applications (the Depression Identification Decision Support System, with N. Verma) and COVID-19 work communicated to Inderscience journals."
+              "text": "LCSNet in Elsevier's Intelligence-Based Medicine; a chapter in Springer's Advanced Machine Learning for Real World Applications (the Depression Identification Decision Support System, with N. Verma); and COVIS-Health, a deep-learning and explainable-AI decision support system for identifying COVID-19, at IEEE's 2025 International Conference on Ambient Intelligence in Health Care (ICAIHC), with R.K. Sharma and N. Verma. Further COVID-19 work is submitted to Inderscience."
             }
           ],
           "related": {
             "label": "Open the paper",
-            "href": "#item:research/didss"
+            "href": "#item:research/lcsnet"
           }
         },
         {
-          "slug": "2nd-prize-coca-cola-cup-district-level-football",
+          "slug": "coca-cola-cup",
           "title": "2nd prize, Coca-Cola Cup, district-level football",
           "kicker": "achievement · 8 of 9",
           "summary": "Competitive football is the other half of his week.",
@@ -3549,7 +3612,7 @@
           ]
         },
         {
-          "slug": "poetry-in-the-hindi-daily-amar-ujala",
+          "slug": "poetry",
           "title": "Poetry in the Hindi daily Amar Ujala",
           "kicker": "achievement · 9 of 9",
           "summary": "Published verse, in Hindi.",
@@ -3572,7 +3635,7 @@
       "intro": "How he works, each with its proof. Off the clock: AI research, competitive football, poetry.",
       "items": [
         {
-          "slug": "team-management-and-leadership",
+          "slug": "leadership",
           "title": "Team management and leadership",
           "kicker": "soft skill · 1 of 5",
           "summary": "As a founding engineer at OsteosConnect, led clinicians and engineers from an MVP to a pipeline tested in a randomised controlled trial and deployed in production at Fortis Hospital.",
@@ -3584,7 +3647,7 @@
           "slug": "teamwork",
           "title": "Teamwork",
           "kicker": "soft skill · 2 of 5",
-          "summary": "The Best Team Award at Simplilearn came from connecting three teams — product, content review and design — in one system, and from a final-year project built by four.",
+          "summary": "The Best Team Award at Simplilearn (Q3) came from the N8N Collaterals Agent, which took course-launch collateral for two teams of four from seven to ten days down to one; his final-year project was built by a team of four.",
           "body": "",
           "tags": [],
           "featured": false
@@ -3628,7 +3691,7 @@
           "slug": "how-my-portfolio-agent-works",
           "title": "How the AI agent on this site works (and why it costs ₹0)",
           "kicker": "Writing · Oct 2026",
-          "summary": "Dumbledore, a Python LangGraph agent — retrieval measured at the depth the writer reads, a grounding check, a five-gate refusal pipeline, page navigation, and free LLMs with fallbacks.",
+          "summary": "Dumbledore, a Python LangGraph agent — a gate and a judge before any model writes, one writer that searches the site with tools, a grounding check, and 25 free models behind one gateway.",
           "body": "Recruiters rarely have time to read a whole portfolio, so I put an agent on this site that answers questions about my work. It's called Dumbledore; the chat window is only its interface. Here's how it's built.",
           "tags": [],
           "featured": true,
@@ -3671,7 +3734,7 @@
           "title": "Retrieval systems that are measured, not assumed",
           "kicker": "build · rag and knowledge",
           "summary": "Production RAG and Graph RAG over your documents: hybrid search, re-ranking, and an eval suite that runs in CI so quality is a number.",
-          "body": "Retrieval decided by measurement, not habit: embedding search, keyword search, re-ranking and a grounding check each earn their place with a number at the depth the writer actually reads, with a free-model fallback chain and a security gateway around them. Built sales-enablement platforms on…",
+          "body": "Retrieval decided by measurement, not habit: embedding search, keyword search, re-ranking and a grounding check each earn their place with a number at the depth the writer actually reads, with a free-model fallback chain and a security gateway around them. At Simplilearn he built a high-throughput…",
           "tags": [
             "RAG",
             "Graph RAG",
@@ -3691,7 +3754,7 @@
           "title": "Small models tuned for one job, served on your hardware",
           "kicker": "build · fine-tuning and serving",
           "summary": "LoRA and QLoRA fine-tunes of Gemma, Llama and Phi with Unsloth and TRL, then quantised and served with vLLM, Ollama or llama.cpp, down to on-device.",
-          "body": "Supervised fine-tuning on your data in 4-bit and 8-bit, KV-cache and batching work for throughput, OpenAI-compatible serving. Ran Gemma 3n offline on Android inside a custom chatbot app, and long-form speech generation with Qwen 3 TTS: thirty minutes of consistent narration without drift.",
+          "body": "Supervised fine-tuning on your data in 4-bit and 8-bit, KV-cache and batching work for throughput, OpenAI-compatible serving. Ran Gemma 3n offline on Android inside a custom chatbot app, and built an MVP AI teddy bear that tells children stories in its own character voice.",
           "tags": [
             "Unsloth",
             "LoRA · QLoRA",

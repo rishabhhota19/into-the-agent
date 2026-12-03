@@ -463,7 +463,7 @@ const out = {
     // His order: the site and its agent, the roles in detail, education, the skills (each opening the work that used
     // it), the builds, the papers, certificates, achievements with their stories, how he works, notes, what he sells, reach him.
     { id: 'agent', label: 'This site', path: abs('/'), intro: about.intro, items: agent },
-    { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Nearly four years in industry, from a founding team to Sr. AI Researcher.', items: experience.map(pub) },
+    { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Nearly 4 years in industry, from a founding team to Sr. AI Researcher.', items: experience.map(pub) },
     { id: 'education', label: 'Education', path: abs('/experience'), intro: 'An engineer by degree; everything after it, by building.', items: education },
     { id: 'skills', label: 'Skills', path: abs('/experience'), intro: `${skillCount} skills in ${technical.length} areas; ${linkedCount} open the work that used them.`, items: skills },
     { id: 'projects', label: 'Projects', path: abs('/projects'), intro: `${projects.length} builds, from a hospital pipeline to the agent on this site.`, items: projects },
