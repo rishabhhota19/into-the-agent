@@ -1,8 +1,9 @@
 # Into the Agent
 
 A descent through the work of Rishabh Hota: a scroll-driven 3D portfolio built with Vite, TypeScript and three.js.
-Seven chambers in one scene; the content comes from the portfolio's own Markdown (`tools/content.mjs`), plus the
-services chamber's closing words in `content/dock.json`. The written site serves it at https://rishabh-hota.vercel.app/3d.
+One chamber for each part of his work, all in one scene; the content comes from the portfolio's own Markdown
+(`tools/content.mjs`), plus this site's own words in `content/` (the hero, the chamber about this site and the
+services chamber's closing words). The written site serves it at https://rishabh-hota.vercel.app/3d.
 
 ## Run
 
@@ -10,6 +11,7 @@ services chamber's closing words in `content/dock.json`. The written site serves
 npm install
 npm run dev      # http://localhost:5177
 npm run build    # tsc + vite -> dist/
+npm test         # the scroll's behaviour, in Node (tools/scroll-test.mts)
 npm run preview  # http://localhost:4177
 ```
 
@@ -20,4 +22,5 @@ falls back to the committed file if that fails.
 ## Credits
 
 - Ant: Poly by Google, [CC BY](https://creativecommons.org/licenses/by/4.0/).
+- Chalk on the education board: [Caveat](https://fonts.google.com/specimen/Caveat), Open Font License.
 - Everything else is drawn in code.

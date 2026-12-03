@@ -30,11 +30,11 @@
     "hero": {
       "kicker": "Sr. AI Researcher · Simplilearn · Bengaluru",
       "title": "I turn new AI research into <em>systems that ship.</em>",
-      "body": "Founding AI engineer at OsteosConnect: led a knee-X-ray pipeline that grades osteoarthritis at 98%, tested in a randomised controlled trial at SRM Medical College, Trichy, and put into production at Fortis Hospital. Now Sr. AI Researcher at Simplilearn, behind an agentic Product Launch System used across three teams; LCSNet is published in Elsevier. Open to AI, GenAI/LLM, agentic and forward-deployed engineering roles — full-time or freelance.",
+      "body": "Founding AI Engineer at OsteosConnect: led a knee X-ray pipeline that grades osteoarthritis at 98% accuracy and AUC, tested in a randomised controlled trial at SRM Medical College, Trichy, and in production at Fortis Hospital. Now Sr. AI Researcher at Simplilearn. Built the Product Launch System, in use as an internal tool; LCSNet is published in Elsevier. Open to AI, GenAI/LLM, agentic and forward-deployed engineering roles — full-time or freelance.",
       "history": {
         "kicker": "experience",
-        "title": "Nearly 4 years in industry. <em>6 years in AI research.</em>",
-        "body": "Industry: OsteosConnect's founding team, then Simplilearn. Research: published in Springer and Elsevier, five more papers submitted, under review or in progress."
+        "title": "Nearly 4 years in industry. <em>6 years of AI research.</em>",
+        "body": "Industry: OsteosConnect's founding team, then Simplilearn. Research: published with Elsevier, Springer and IEEE; COVID-19 work submitted to Inderscience."
       }
     },
     "history": {
@@ -104,13 +104,13 @@
       {
         "kicker": "credentials",
         "title": "Published, awarded, <em>and still studying.</em>",
-        "body": "B.E. Electronics and Communication, B.M.S. College of Engineering (2023). LLM fine-tuning (DeepLearning.AI), Generative AI fundamentals (Databricks), NVIDIA Deep Learning Institute. Best Team Award at Simplilearn; papers in Elsevier, Springer and Inderscience.",
+        "body": "B.E. Electronics and Communication, B.M.S. College of Engineering (2023). LLM fine-tuning (DeepLearning.AI), Generative AI fundamentals (Databricks), NVIDIA Deep Learning Institute. Best Team Award at Simplilearn; published with Elsevier, Springer and IEEE, and COVID-19 work submitted to Inderscience.",
         "tags": [
           "b.e. ece · bmsce",
           "deeplearning.ai",
           "databricks",
           "nvidia dli",
-          "elsevier · springer · inderscience"
+          "elsevier · springer · ieee"
         ]
       },
       {
@@ -1227,7 +1227,7 @@
           "slug": "into-the-agent",
           "title": "Into the Agent",
           "kicker": "this site",
-          "summary": "A descent through his work, drawn in code: thirteen chambers under one scroll, built with three.js and TypeScript, every chamber read from the same Markdown the written site and the agent use.",
+          "summary": "A descent through his work, drawn in code: a chamber for each part of it under one scroll, built with three.js and TypeScript, every chamber read from the same Markdown the written site and the agent use.",
           "body": "Nothing here is typed twice. The chambers are generated from the portfolio's content files, so a new project, paper or role appears here on the next build. It measures itself before the gate opens and picks the render setting that holds a steady frame on your machine; a machine that cannot hold one is sent to the written site.",
           "tags": [
             "three.js",
@@ -1245,7 +1245,7 @@
           "slug": "dumbledore",
           "title": "Dumbledore",
           "kicker": "his AI agent",
-          "summary": "The agent that answers questions about him on both sites: a Python LangGraph graph with measured retrieval, a reranker vote, a grounding check and a five-gate refusal pipeline, on a ₹0/month stack of free models.",
+          "summary": "The agent that answers questions about him on both sites: one model with tools that searches his site and opens its pages, up to three rounds a turn, then a second model that checks the answer against what it read, behind a refusal pipeline measured by CI on every push; all on a ₹0/month stack of free models.",
           "body": "Ask it about a project, a paper or a number and it reads the same content these chambers are built from, then a second model checks the answer against the passages it came from. It can take you to a page: say \"open the LCSNet paper\" and you are there.",
           "tags": [
             "LangGraph",
@@ -2999,7 +2999,7 @@
       "id": "research",
       "label": "Research",
       "path": "https://rishabh-hota.vercel.app/publications",
-      "intro": "7 papers: medical imaging, quantum attention, decision support.",
+      "intro": "6 papers (2 published, 1 submitted and 3 under review) and 1 study in progress: medical imaging, quantum attention, decision support.",
       "items": [
         {
           "slug": "lcsnet",
@@ -3847,7 +3847,7 @@
           "slug": "resume",
           "title": "Résumé",
           "kicker": "pdf",
-          "summary": "One page, current.",
+          "summary": "His résumé, as a PDF to download.",
           "body": "Roles he fits: AI Engineer, GenAI / LLM Engineer, Agentic AI Engineer, Forward Deployed Engineer, Applied / Research Engineer (ML, medical imaging, efficient attention).",
           "tags": [],
           "featured": false,

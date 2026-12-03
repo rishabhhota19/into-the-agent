@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "content": "node tools/content.mjs",
     "prebuild": "npm run content",
-    "predev": "npm run content"
+    "predev": "npm run content",
+    "test": "node --experimental-transform-types --no-warnings tools/scroll-test.mts"
   },
   "dependencies": {
     "three": "^0.187.0"

@@ -50,27 +50,3 @@ export async function loadAnt(): Promise<Group> {
   });
   return scene;
 }
-
-/** Smooth the low-poly figure and give it materials that answer to the scene's light. */
-export async function loadAstronaut(): Promise<Group> {
-  const scene = await loadGLB('models/astronaut.glb');
-  scene.traverse((obj) => {
-    const mesh = obj as Mesh;
-    if (!mesh.isMesh) return;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    const geo = mergeVertices(mesh.geometry, 1e-4);
-    geo.computeVertexNormals();
-    mesh.geometry = geo;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const m of mats) {
-      const sm = m as MeshStandardMaterial;
-      if (!sm.isMeshStandardMaterial) continue;
-      sm.roughness = 0.58;
-      sm.metalness = 0.12;
-      sm.envMapIntensity = 0.9;
-      sm.needsUpdate = true;
-    }
-  });
-  return scene;
-}

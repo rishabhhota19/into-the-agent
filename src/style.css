@@ -1,7 +1,7 @@
 :root {
   --ink: #e9f1f2;
+  /* The quietest ink any words use: 6.7:1 on --bg (a fainter one, 2.85:1, failed the 4.5:1 that small text needs). */
   --ink-dim: rgba(233, 241, 242, 0.62);
-  --ink-faint: rgba(233, 241, 242, 0.34);
   --bg: #06161b;
   --accent: #7fd3e0; /* one accent for the whole UI: the ask dot, the rail, the station texts */
   --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -58,7 +58,7 @@ body { touch-action: none; }
 }
 .brand.is-on { opacity: 1; }
 .brand__name { font-weight: 600; font-size: 15px; letter-spacing: 0.01em; }
-.brand__role { color: var(--ink-faint); }
+.brand__role { color: var(--ink-dim); }
 
 /* station texts */
 .texts { position: absolute; inset: 0; }
@@ -160,6 +160,9 @@ body { touch-action: none; }
 .text__link:hover { color: var(--accent, var(--ink)); }
 .text__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
+/* Words only a screen reader hears (the chalkboard's lines): in the page, out of sight. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
 /* scroll hint */
 .hint {
   position: absolute;
@@ -167,7 +170,7 @@ body { touch-action: none; }
   transform: translateX(-50%);
   white-space: nowrap;
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  color: var(--ink-faint);
+  color: var(--ink-dim);
   opacity: 0;
   transition: opacity 0.8s ease;
 }
@@ -279,7 +282,7 @@ body.is-window .ask { right: calc(140px + env(safe-area-inset-right, 0px)); }
 }
 .agent.is-open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; transition-delay: 0s; }
 .agent iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
-@media (max-width: 640px) {
+@media (--narrow) {
   .agent {
     right: 0;
     left: 0;
@@ -293,14 +296,15 @@ body.is-window .ask { right: calc(140px + env(safe-area-inset-right, 0px)); }
 @media (prefers-reduced-motion: reduce) {
   .agent { transition: opacity 0.3s ease, visibility 0s linear 0.3s; transform: none; }
 }
-@media (max-width: 640px) {
+@media (--narrow) {
   .ask { top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; font-size: 10px; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask__dot::after { animation: none; opacity: 0; }
 }
 
-/* rail: the chambers in a row across the top, between his name and the chat pill */
+/* rail: the chambers in a row across the top, between his name and the chat pill (src/ui/Rail.ts picks the layout:
+   names, ticks, or ticks in a row of their own under the header when even ticks do not fit) */
 .rail {
   --accent: #7fd3e0;
   position: absolute;
@@ -311,52 +315,88 @@ body.is-window .ask { right: calc(140px + env(safe-area-inset-right, 0px)); }
   align-items: flex-start;
   gap: 2px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateX(-50%);
-  transition: opacity 0.9s ease 0.3s;
+  transition: opacity 0.9s ease 0.3s, visibility 0s linear 1.2s;
   white-space: nowrap;
 }
-.rail.is-on { opacity: 1; }
-.rail.is-covered { opacity: 0; transition-delay: 0s; }
+.rail.is-on { opacity: 1; visibility: visible; transition-delay: 0.3s, 0s; }
+/* Under a window: gone, and (with `inert`, set in Rail.ts) out of the keyboard's reach. */
+.rail.is-covered { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+/* A feathered pool of dark behind the row, as behind the station texts, so its names and ticks read over any scene. */
+.rail::before {
+  content: '';
+  position: absolute;
+  inset: -22px -52px -28px -52px;
+  background: radial-gradient(ellipse 62% 72% at 50% 45%, rgba(6, 22, 27, 0.82), rgba(6, 22, 27, 0.55) 45%, rgba(6, 22, 27, 0.16) 72%, rgba(6, 22, 27, 0) 90%);
+  z-index: -1;
+  pointer-events: none;
+}
 .rail__btn {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 7px;
+  min-width: 24px;
+  min-height: 24px;
   padding: 6px 9px 8px;
   margin: 0;
   background: none;
   border: 0;
   border-radius: 8px;
-  color: var(--ink-faint);
+  color: var(--ink-dim);
   cursor: pointer;
   pointer-events: auto;
   font: inherit;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.3s ease, transform 0.3s ease;
+  transition: transform 0.3s ease;
 }
-.rail__label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; transition: color 0.3s ease; }
+.rail__label { position: relative; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; }
+/* The tick: drawn at its real size (no scale transform), at 3.9:1 or better against the backing. */
 .rail__tick {
+  position: relative;
   display: block;
   width: 100%;
-  height: 1px;
+  height: 2px;
+  border-radius: 1px;
   background: currentColor;
-  opacity: 0.35;
-  transform: scaleX(0.25);
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+/* The current chamber's tick: its own light over the plain one, faded in (opacity only, nothing repainted). */
+.rail__tick::after {
+  content: '';
+  position: absolute;
+  inset: -0.5px 0;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 .rail__btn:hover, .rail__btn:focus-visible { color: var(--ink); transform: translateY(-1px); }
-.rail__btn:hover .rail__tick, .rail__btn:focus-visible .rail__tick { transform: scaleX(1); opacity: 0.8; }
+.rail__btn:hover .rail__tick, .rail__btn:focus-visible .rail__tick { opacity: 0.8; }
 .rail__btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 .rail__btn[aria-current='true'] { color: var(--ink); }
 .rail__btn[aria-current='true'] .rail__label { color: var(--accent); }
-.rail__btn[aria-current='true'] .rail__tick { transform: scaleX(1); height: 2px; opacity: 1; background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent); }
+.rail__btn[aria-current='true'] .rail__tick::after { opacity: 1; }
 .rail.is-traveling .rail__btn[aria-current='true'] .rail__tick { animation: rail-pulse 0.9s ease-in-out infinite; }
 @keyframes rail-pulse { 50% { opacity: 0.35; } }
-/* the next chamber down glints now and then: an invitation, not a nag */
-.rail__btn--next .rail__label { animation: rail-glint 6s ease-in-out 4s infinite; }
-@keyframes rail-glint { 0%, 88%, 100% { color: var(--ink-faint); } 93% { color: var(--ink); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent); } }
+/* The next chamber down glints now and then: an invitation, not a nag. A lit copy of its name fades in and out over
+   it: opacity only, where animating the colour and glow repainted the name on every frame of the glint. */
+.rail__label::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.rail__btn--next .rail__label::after { animation: rail-glint 6s ease-in-out 4s infinite; }
+@keyframes rail-glint { 0%, 88%, 100% { opacity: 0; } 93% { opacity: 1; } }
 /* what a chamber holds, under its name on hover */
 .rail__tip {
   position: absolute;
@@ -379,26 +419,45 @@ body.is-window .ask { right: calc(140px + env(safe-area-inset-right, 0px)); }
   pointer-events: none;
 }
 .rail__btn:hover .rail__tip, .rail__btn:focus-visible .rail__tip { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.12s; }
-/* too many names for the row: ticks, the current chamber named, any other named on hover */
-.rail--ticks .rail__btn { padding: 6px 5px 8px; }
-.rail--ticks .rail__label { display: none; }
-.rail--ticks .rail__tick { width: 16px; }
-.rail--ticks .rail__btn[aria-current='true'] .rail__label, .rail--ticks .rail__btn:hover .rail__label { display: inline; }
-.rail--ticks .rail__btn[aria-current='true'] .rail__tick, .rail--ticks .rail__btn:hover .rail__tick { width: 100%; }
-@media (max-width: 640px) {
-  .rail { top: calc(58px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px; transform: none; justify-content: space-between; gap: 0; }
-  .rail__btn { padding: 6px 3px 8px; gap: 6px; }
-  .rail__label { display: none; font-size: 9px; }
-  .rail__tick { width: 14px; }
-  .rail__btn[aria-current='true'] .rail__label { display: inline; }
-  .rail__btn[aria-current='true'] .rail__tick { width: 22px; }
-  .rail__tip { display: none; }
-  .book { top: calc(104px + env(safe-area-inset-top, 0px)); }
+/* Too many names for the row: ticks, every one shown; the current chamber (and one under the pointer) named below its
+   tick, out of the row's flow, so naming it never widens the row. */
+.rail--ticks .rail__btn { padding: 9px 4px 13px; }
+.rail--ticks .rail__tick { width: 16px; opacity: 0.7; }
+.rail--ticks .rail__label { display: none; position: absolute; top: calc(100% - 9px); left: 50%; transform: translateX(-50%); }
+.rail--ticks .rail__btn[aria-current='true'] .rail__label,
+.rail--ticks .rail__btn:hover .rail__label,
+.rail--ticks .rail__btn:focus-visible .rail__label { display: block; }
+.rail--ticks .rail__tip { top: calc(100% + 14px); }
+/* Not even ticks fit the header row (a phone, a narrow window): a row of their own under the header, each chamber an
+   equal share of the screen's width, so a tap lands on one at 24 by 24 px or more down to a 320 px screen. */
+.rail--under {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  left: calc(4px + env(safe-area-inset-left, 0px));
+  right: calc(4px + env(safe-area-inset-right, 0px));
+  transform: none;
+  gap: 0;
+}
+.rail--under::before { inset: -12px -4px -16px; background: linear-gradient(rgba(6, 22, 27, 0), rgba(6, 22, 27, 0.72) 28%, rgba(6, 22, 27, 0.72) 64%, rgba(6, 22, 27, 0)); }
+.rail--under .rail__btn { flex: 1 1 0; min-width: 0; padding: 10px 0 20px; }
+.rail--under .rail__tick { width: 14px; max-width: 100%; }
+.rail--under .rail__label { top: calc(100% - 15px); font-size: 9px; }
+.rail--under .rail__btn:first-child .rail__label { left: 4px; transform: none; }
+.rail--under .rail__btn:last-child .rail__label { left: auto; right: 4px; transform: none; }
+.rail--under .rail__tip { display: none; }
+@media (--narrow) {
+  .book { top: calc(108px + env(safe-area-inset-top, 0px)); }
   .hint { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
+/* A wide screen whose rail went under the header (a narrow window, a small tablet): the button and the top texts make
+   room for it, as they do on a phone. */
+@media (--wide) {
+  #ui:has(.rail--under) .book { top: calc(112px + env(safe-area-inset-top, 0px)); }
+  #ui:has(.rail--under) .text--top { top: calc(166px + env(safe-area-inset-top, 0px)); }
+  #ui:has(.rail--under) .text--trio { top: calc(170px + env(safe-area-inset-top, 0px)); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .rail { transition: opacity 0.4s ease; }
-  .rail.is-traveling .rail__btn[aria-current='true'] .rail__tick, .rail__btn--next .rail__label { animation: none; }
+  .rail { transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
+  .rail.is-traveling .rail__btn[aria-current='true'] .rail__tick, .rail__btn--next .rail__label::after { animation: none; }
 }
 
 /* gate */
@@ -411,7 +470,8 @@ body.is-window .ask { right: calc(140px + env(safe-area-inset-right, 0px)); }
   pointer-events: auto;
   transition: opacity 1.4s ease;
 }
-.gate.is-off { opacity: 0; pointer-events: none; }
+/* Faded and gone: hidden once the fade ends, so its link takes no focus (Overlay.ready also makes it inert). */
+.gate.is-off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.4s ease, visibility 0s linear 1.4s; }
 .gate__inner { text-align: center; padding: 0 24px; max-width: 640px; }
 .gate__eyebrow { color: var(--ink-dim); margin: 0 0 18px; }
 .gate__title {
@@ -499,7 +559,7 @@ body.is-window #stage { cursor: default; }
   letter-spacing: -0.025em;
 }
 .proj__summary { margin: 16px 0 0; color: var(--ink-dim); font-size: clamp(15px, 1.3vw, 18px); line-height: 1.5; max-width: 52ch; }
-.proj__hint { margin: 22px 0 0; color: var(--ink-faint); }
+.proj__hint { margin: 22px 0 0; color: var(--ink-dim); }
 .proj__body {
   position: relative;
   background: rgba(6, 22, 27, 0.9);
@@ -535,7 +595,7 @@ body.is-window #stage { cursor: default; }
 .proj__next:hover { background: var(--ink); color: var(--bg); }
 .proj__next:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-@media (max-width: 640px) {
+@media (--narrow) {
   .proj__stage { padding: 0 16px calc(36px + env(safe-area-inset-bottom, 0px)); }
   .proj__body { padding: 30px 16px calc(60px + env(safe-area-inset-bottom, 0px)); }
   .proj__close { top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; }
@@ -557,7 +617,7 @@ body.is-window #stage { cursor: default; }
   z-index: 3;
 }
 
-@media (max-width: 640px) {
+@media (--narrow) {
   .brand { top: 16px; left: 16px; }
   .text--left, .text--right { left: 16px; right: 16px; bottom: 12vh; text-align: left; }
   .text--right .text__body { margin-left: 0; }
@@ -591,9 +651,9 @@ body.is-window #stage { cursor: default; }
 .proj__uses { list-style: none; padding: 0; margin: 0 0 14px; }
 .proj__uses li { display: flex; align-items: baseline; gap: 12px; margin: 0; }
 .proj__uses .text__link { margin-top: 4px; padding: 8px 0; }
-.proj__uses .mono { color: var(--ink-faint); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.proj__uses .mono { color: var(--ink-dim); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
 .proj__body .text__tags .chip--link { pointer-events: auto; }
-@media (max-width: 640px) {
+@media (--narrow) {
   .text--wall .text__tags { max-height: 34vh; overflow-y: auto; scrollbar-width: thin; pointer-events: auto; }
   /* a chip wider than the phone wraps instead of running off the edge */
   .chip { white-space: normal; text-align: left; }
@@ -606,16 +666,16 @@ body.is-window #stage { cursor: default; }
 .text--compact .text__body { font-size: clamp(14px, 1.05vw, 16px); margin-top: 12px; }
 .text--compact .text__tags { gap: 5px; margin-top: 12px; }
 .text--compact .text__link { margin-top: 12px; }
-@media (max-height: 820px) and (min-width: 641px) {
+@media (max-height: 820px) and (--wide) {
   .text--compact .text__body { display: none; }
 }
 /* Beside the compact card, the hero stops short of it at every width. */
-@media (min-width: 641px) {
+@media (--wide) {
   .texts:has(.text--compact.is-on) .text--top.is-on { max-width: min(560px, calc(58vw - 72px)); }
 }
 /* Phones: the hero under the header, the card at the bottom with the years and a way to the roles; the role chips
    only where the screen is tall enough for them and the hero. */
-@media (max-width: 640px) {
+@media (--narrow) {
   .text--top { top: calc(160px + env(safe-area-inset-top, 0px)); bottom: auto; }
   .text--compact { max-width: none; }
   .text--compact .text__kicker { flex-direction: row; }
@@ -625,12 +685,34 @@ body.is-window #stage { cursor: default; }
   .text--compact .chip { font-size: 9px; padding: 4px 7px; }
   .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 14px; line-height: 1.45; margin-top: 12px; }
 }
-@media (max-width: 640px) and (min-height: 900px) {
+/* A short, wide screen (a phone on its side, 844 × 390): the hero in a smaller size, so its words end above the bottom
+   edge and clear the card beside it. */
+@media (--wide) and (max-height: 500px) {
+  .text--top { top: calc(80px + env(safe-area-inset-top, 0px)); }
+  .text--top .text__kicker { margin-bottom: 8px; }
+  .text--top .text__title { font-size: clamp(22px, 3.2vw, 30px); }
+  .text--top .text__body { font-size: 13px; line-height: 1.4; margin-top: 8px; }
+  .text--compact .text__tags { display: none; }
+  .text--left, .text--right { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
+  .text__title { font-size: clamp(22px, 3.4vw, 34px); }
+  .text__icon { display: none; }
+}
+@media (--narrow) and (min-height: 900px) {
   .text--compact .text__tags { display: flex; }
   .text--compact .text__link { display: none; }
 }
-@media (max-width: 640px) and (max-height: 720px) {
+@media (--narrow) and (max-height: 720px) {
   .text--compact .text__link, .text--compact .text__kicker { display: none; }
+}
+/* A small phone (320 × 568): the hero the full width and a size smaller, the years card and the hint lower, so the
+   hero's words end above the card. */
+@media (--narrow) and (max-height: 600px) {
+  .text--top { max-width: none; }
+  .text--top .text__kicker { margin-bottom: 6px; }
+  .text--top .text__title { font-size: 24px; }
+  .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 13px; line-height: 1.36; margin-top: 8px; }
+  .text--compact { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
+  .hint { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Invitations to click. Every link on a card is a pill whose arrow leans forward now and then, and glints once when
@@ -713,11 +795,10 @@ body.is-window .peek { opacity: 0; }
 .trio__body { margin: 10px 0 14px; font-size: clamp(13px, 0.95vw, 15px); line-height: 1.45; color: rgba(240, 246, 247, 0.9); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .trio__card .text__tags { margin: 0 0 14px; }
 .trio__card .text__link { margin-top: auto; }
-.text--trio.is-on .trio__card, .text--row.is-on .trio__card { animation: trio-in-right 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.text--trio.is-on .trio__card:nth-child(1), .text--row.is-on .trio__card:nth-child(1) { animation-delay: 0.1s; }
+.text--trio.is-on .trio__card { animation: trio-in-right 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.text--trio.is-on .trio__card:nth-child(1) { animation-delay: 0.1s; }
 .text--trio.is-on .trio__card:nth-child(2) { animation-name: trio-in-left; animation-delay: 0.25s; }
-.text--row.is-on .trio__card:nth-child(2) { animation-delay: 0.2s; }
-.text--trio.is-on .trio__card:nth-child(3), .text--row.is-on .trio__card:nth-child(3) { animation-delay: 0.35s; }
+.text--trio.is-on .trio__card:nth-child(3) { animation-delay: 0.35s; }
 @keyframes trio-in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes trio-in-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 
@@ -743,25 +824,15 @@ body.is-window .peek { opacity: 0; }
 .text--trio .trio__card:nth-child(2) { grid-area: c2; align-self: center; }
 .text--trio .trio__card:nth-child(3) { grid-area: c3; align-self: end; }
 
-/* A chamber in one look (education): the heading, then every item in one row of cards. */
-.text--row { left: calc(24px + env(safe-area-inset-left, 0px)); right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(12vh + env(safe-area-inset-bottom, 0px)); max-width: none; }
-.text--row::before { inset: -60px -40px -50px -40px; }
-.text--row .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; max-width: 1180px; }
-
-@media (max-height: 760px) and (min-width: 641px) { .trio__body { -webkit-line-clamp: 3; } .text--trio .trio__card .text__tags { display: none; } }
-@media (max-width: 900px) and (min-width: 641px) { .text--trio .trio__card .text__tags { display: none; } }
-@media (max-width: 640px) {
+@media (max-height: 760px) and (--wide) { .trio__body { -webkit-line-clamp: 3; } .text--trio .trio__card .text__tags { display: none; } }
+@media (max-width: 900px) and (--wide) { .text--trio .trio__card .text__tags { display: none; } }
+@media (--narrow) {
   .text--trio { display: block; top: auto; left: 16px; right: 16px; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
   .text--trio .trio { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
   .text--trio .trio__card { padding: 12px 14px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .text--trio .trio__kicker, .text--trio .trio__body, .text--trio .trio__card .text__tags { display: none; }
   .text--trio .trio__title { flex: 1 1 60%; font-size: 16px; }
   .text--trio .trio__card .text__link { margin-top: 0; padding: 8px 12px; font-size: 13px; }
-  .text--row { left: 16px; right: 16px; bottom: calc(10vh + env(safe-area-inset-bottom, 0px)); }
-  .text--row .trio { grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
-  .text--row .trio__card { padding: 12px 14px; }
-  .text--row .trio__body { margin: 6px 0 8px; -webkit-line-clamp: 2; }
-  .text--row .trio__card .text__link { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .text--trio.is-on .trio__card, .text--row.is-on .trio__card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .text--trio.is-on .trio__card { animation: none; } }
 

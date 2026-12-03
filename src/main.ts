@@ -26,10 +26,18 @@ try {
 }
 
 /**
+ * A path on the written site, and nothing else: the same test the chat applies before it sends one (the portfolio's
+ * components/chat/ChatPanel.tsx SITE_PATH). The message is checked for its origin; its path is checked here too, before
+ * anything is opened with it.
+ */
+const SITE_PATH = /^\/(?!\/)[a-z0-9\-/]*(#[a-z0-9\-]+)?$/i;
+
+/**
  * Where the chat sends the visitor, with no click anywhere: a path on the written site becomes a
  * warp to the chamber that holds it; a page this descent has no room for opens on the written site.
  */
 function navigate(exp: Experience, path: string): void {
+  if (!SITE_PATH.test(path)) return;
   const clean = path.split(/[?#]/)[0] ?? '';
   const seg = clean.split('/').filter(Boolean);
   const item = path.split('#')[1];
@@ -74,8 +82,13 @@ if (experience) {
   const book = document.getElementById('book') as HTMLAnchorElement | null;
   book?.addEventListener('click', () => addAction('book_call'));
   exp.onChapter = (id) => agent.page(`/3d#${id}`);
-  // A station's "Ask Dumbledore": the same pill the corner shows (the chat here, the written site's chat elsewhere).
-  exp.onAsk = () => pill.click();
+  // A station's "Ask Dumbledore" opens the chat, and leaves it open if it already is (a click on the pill toggles it).
+  // Served anywhere but the portfolio's address there is no chat to frame: the pill's link goes to the written site's.
+  exp.onAsk = () => {
+    if (!agent.enabled) return pill.click();
+    addAction('ask_dumbledore');
+    agent.setOpen(true);
+  };
   exp.onTooSlow = () => {
     exp.stop();
     leave();

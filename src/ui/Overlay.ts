@@ -29,12 +29,10 @@ export class Overlay {
   private readonly brand = document.querySelector('.brand') as HTMLElement;
   private readonly hint = document.getElementById('hint') as HTMLDivElement;
   private readonly texts = document.getElementById('texts') as HTMLDivElement;
-  private readonly nodes: { chapter: number; t: number; half: number; el: HTMLElement }[] = [];
+  private readonly nodes: { chapter: number; t: number; half: number; el: HTMLElement; on: boolean }[] = [];
   private hintShown = false;
   /** Fired for every link that points inside the descent (`#project:`, `#item:`, `#skill:`, `#go:`, `#ask`). */
   onLink?: (href: string) => void;
-  /** The station texts showing right now (two when a stop has a second card), for anything that must keep out of their way. */
-  actives: HTMLElement[] = [];
 
   constructor(chapters: Chapter[]) {
     const depth = document.getElementById('gate-depth');
@@ -56,7 +54,7 @@ export class Overlay {
         const long = txt.title.replace(/<[^>]*>/g, '').length > 70;
         // A wall of chips (a skill group, a trio of certificates) gets a wider, quieter card.
         const wall = (txt.tags?.length ?? 0) > 4 && txt.tags!.some((t) => typeof t !== 'string' && (t.href || t.note));
-        el.className = `text text--${txt.align}${txt.top ? ' text--top' : ''}${txt.compact ? ' text--compact' : ''}${txt.cards ? (txt.layout === 'row' ? ' text--row' : ' text--trio') : ''}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
+        el.className = `text text--${txt.align}${txt.top ? ' text--top' : ''}${txt.compact ? ' text--compact' : ''}${txt.cards ? ' text--trio' : ''}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
         el.style.setProperty('--accent', `#${c.accent.getHexString()}`);
         const tags = txt.tags?.length ? `<ul class="text__tags">${txt.tags.map(chipHtml).join('')}</ul>` : '';
         const internal = txt.link?.href.startsWith('#') ?? false;
@@ -89,11 +87,13 @@ export class Overlay {
           (txt.kicker ? `<p class="text__kicker mono">${esc(txt.kicker)}</p>` : '') +
           iconFor(txt.slug) +
           `<h2 class="text__title">${title}</h2>`;
+        // What the scene writes at this stop (the chalkboard's lines), for screen readers: the picture cannot be read out.
+        const drawn = txt.drawn?.length ? `<ul class="sr-only">${txt.drawn.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
         el.innerHTML = cards
           ? `<div class="trio__head">${head}</div>${cards}`
-          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + tags + link;
+          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + tags + link + drawn;
         this.texts.appendChild(el);
-        this.nodes.push({ chapter: k, t: txt.t, half, el });
+        this.nodes.push({ chapter: k, t: txt.t, half, el, on: false });
       }
     });
   }
@@ -109,13 +109,25 @@ export class Overlay {
     this.status.textContent = 'descending';
     this.bar.style.width = '100%';
     window.setTimeout(() => {
+      // Faded out and out of reach: its link no longer takes keyboard focus or a click.
       this.gate.classList.add('is-off');
+      this.gate.inert = true;
       this.brand.classList.add('is-on');
       onStart();
       window.setTimeout(() => {
         if (!this.hintShown) this.hint.classList.add('is-on');
       }, 2200);
     }, 350);
+  }
+
+  /** Chamber k's heading (its first station text), for laying out what the scene brings up beside it. */
+  heading(k: number): HTMLElement | null {
+    return this.nodes.find((n) => n.chapter === k)?.el ?? null;
+  }
+
+  /** While a window covers the descent, the station texts behind it are out of reach of the keyboard and the pointer. */
+  setCovered(covered: boolean): void {
+    this.texts.inert = covered;
   }
 
   fail(message: string): void {
@@ -128,12 +140,12 @@ export class Overlay {
       this.hintShown = true;
       this.hint.classList.remove('is-on');
     }
-    const actives: HTMLElement[] = [];
+    // Every frame, so nothing here allocates, and the page is touched only when a text comes on or goes off.
     for (const n of this.nodes) {
       const on = !st.plunging && !st.traveling && n.chapter === st.chapter && Math.abs(n.t - st.t) < n.half;
+      if (on === n.on) continue;
+      n.on = on;
       n.el.classList.toggle('is-on', on);
-      if (on) actives.push(n.el);
     }
-    this.actives = actives;
   }
 }
