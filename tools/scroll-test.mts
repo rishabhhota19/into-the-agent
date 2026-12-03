@@ -3,7 +3,9 @@
 //   SCROLL_SRC=/path/to/VirtualScroll.ts node --experimental-transform-types tools/scroll-test.mts
 // Cases 1-18: the existing behaviour (one swipe, one stop; inertia ignored; keys; touch). The rest: audit M35 (slow
 // wheel notches), L9 (reduced motion cuts), L11 (a window pauses the glide; a travel drops it), M27 (keys belong to a
-// keyboard-focused control), M34 (a touch on a control is the control's).
+// keyboard-focused control), M34 (a touch on a control is the control's), and the review of the 3D fixes: 3d#0 (which
+// keys which control keeps), 3d#2 (one finger at a time), 3d#4 (a swipe that starts on a link pages), 3d#7 (the wheel
+// over a list that scrolls itself).
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
@@ -19,22 +21,39 @@ register(
 let clock = 0;
 const perf = globalThis.performance as { now: () => number };
 perf.now = () => clock;
+/**
+ * An element of one kind: 'a[href]', 'button', 'input', '#agent' or '' (a plain card), as the selectors name them;
+ * `visible` is :focus-visible. With `scroll` it is a list that scrolls itself (overflow-y auto), at that scrollTop.
+ */
 class FakeElement {
-  constructor(private readonly own = false, private readonly visible = false) {}
-  closest(): unknown {
-    return this.own ? this : null;
+  scrollTop = 0;
+  scrollHeight = 100;
+  clientHeight = 100;
+  overflowY = 'visible';
+  constructor(
+    private readonly kind = '',
+    private readonly visible = false,
+    readonly parentElement: FakeElement | null = null,
+  ) {}
+  static list(scrollTop: number, parent: FakeElement | null = null): FakeElement {
+    const el = new FakeElement('', false, parent);
+    Object.assign(el, { scrollTop, scrollHeight: 300, clientHeight: 100, overflowY: 'auto' });
+    return el;
   }
   matches(sel: string): boolean {
-    return sel === ':focus-visible' ? this.visible : this.own;
+    if (sel === ':focus-visible') return this.visible;
+    return this.kind !== '' && sel.split(',').some((s) => s.trim() === this.kind);
   }
-  parentElement = null;
+  closest(sel: string): FakeElement | null {
+    return this.matches(sel) ? this : (this.parentElement?.closest(sel) ?? null);
+  }
 }
 const g = globalThis as Record<string, unknown>;
 g.Element = FakeElement;
 g.HTMLElement = FakeElement;
 g.window = { innerHeight: 800, addEventListener() {}, removeEventListener() {} };
 g.document = { activeElement: null, body: { tag: 'body' } };
-g.getComputedStyle = () => ({ overflowY: 'visible' });
+g.getComputedStyle = (el: FakeElement) => ({ overflowY: el.overflowY });
 
 const src = process.env.SCROLL_SRC ?? new URL('../src/scroll/VirtualScroll.ts', import.meta.url).pathname;
 const { VirtualScroll } = (await import(pathToFileURL(src).href)) as { VirtualScroll: new (...a: unknown[]) => any };
@@ -80,7 +99,21 @@ function frames(vs: any, ms: number): void {
 }
 const key = (vs: any, k: string): void => vs.onKey({ key: k, altKey: false, ctrlKey: false, metaKey: false, preventDefault() {} });
 const touch = (vs: any, type: 'onDown' | 'onMove' | 'onUp', y: number, extra: Record<string, unknown> = {}): void =>
-  vs[type]({ pointerType: 'touch', clientY: y, target: null, ...extra });
+  vs[type]({ pointerType: 'touch', pointerId: 1, clientY: y, target: null, ...extra });
+/** A click as the window's capturing listener hears it; true when it was let through. */
+function click(vs: any, detail = 1): boolean {
+  let through = true;
+  vs.onClick({ detail, preventDefault() { through = false; }, stopPropagation() {} });
+  return through;
+}
+/** A wheel event over `target`; true when it was left to the browser (not prevented). */
+function wheelOver(vs: any, target: unknown, deltaY: number, gap = 16): boolean {
+  clock += gap;
+  let left = true;
+  vs.onWheel({ target, deltaY, deltaMode: 0, preventDefault() { left = false; } });
+  return left;
+}
+const focus = (el: unknown): void => { (globalThis as any).document.activeElement = el; };
 
 const cases: [string, () => boolean][] = [
   ['1 a trackpad swipe takes one stop', () => { const { vs, pages } = make(); wheel(vs, swipe(1)); return pages.length === 1 && pages[0] === 1; }],
@@ -124,7 +157,7 @@ const cases: [string, () => boolean][] = [
     clock += 1000;
     touch(vs, 'onDown', 500); clock += 8; touch(vs, 'onMove', 480); clock += 8; touch(vs, 'onUp', 480);
     const flick = pages.length;
-    vs.onDown({ pointerType: 'mouse', clientY: 500, target: null }); touch(vs, 'onMove', 300); touch(vs, 'onUp', 300);
+    vs.onDown({ pointerType: 'mouse', pointerId: 1, clientY: 500, target: null }); touch(vs, 'onMove', 300); touch(vs, 'onUp', 300);
     return flick === 1 && pages.length === 1;
   }],
   ['18 positions map to chamber, t, plunge', () => {
@@ -200,25 +233,115 @@ const cases: [string, () => boolean][] = [
     vs.page(1);
     return dropped && vs.target === 3000;
   }],
-  // --- M27: keys and a keyboard-focused control ---
-  ['M27 a keyboard-focused control keeps the keys; the page alone steps', () => {
+  // --- M27, 3d#0: which keys a focused control keeps ---
+  ['M27 a keyboard-focused field keeps every key; a button keeps Space; the page alone steps', () => {
     const { vs } = make();
-    (globalThis as any).document.activeElement = new FakeElement(true, true);
-    key(vs, 'ArrowDown');
+    focus(new FakeElement('input', true));
+    key(vs, 'ArrowDown'); key(vs, ' '); key(vs, 'PageDown');
+    const field = vs.target === 0;
+    focus(new FakeElement('button', true));
     key(vs, ' ');
-    const kept = vs.target === 0;
-    (globalThis as any).document.activeElement = new FakeElement(true, false); // focus left by a mouse click
+    const space = vs.target === 0;
+    focus(new FakeElement('button', false)); // focus left by a mouse click: Space pages
+    key(vs, ' ');
+    focus(null);
+    return field && space && vs.target === 500;
+  }],
+  ['3d#0 a keyboard-focused rail button or link still steps on the arrows and Page keys', () => {
+    const { vs } = make();
+    focus(new FakeElement('button', true));
     key(vs, 'ArrowDown');
-    (globalThis as any).document.activeElement = null;
+    frames(vs, 2000);
+    const button = vs.target === 500;
+    focus(new FakeElement('a[href]', true));
+    key(vs, 'PageDown');
+    frames(vs, 2000);
+    const link = vs.target === 1500;
+    key(vs, ' '); // Space on a focused link scrolls natively: here it steps
+    frames(vs, 2000);
+    focus(null);
+    return button && link && vs.target === 3000;
+  }],
+  ['3d#0 a focused list that scrolls itself keeps the arrows while it can move that way', () => {
+    const { vs } = make();
+    const list = FakeElement.list(0);
+    focus(list);
+    key(vs, 'ArrowDown');
+    const kept = vs.target === 0;
+    key(vs, 'ArrowUp'); // at its top it cannot move up: the descent's (and there is no stop above)
+    list.scrollTop = 200; // at its bottom
+    key(vs, 'ArrowDown');
+    focus(null);
     return kept && vs.target === 500;
   }],
-  // --- M34: a touch on a control ---
-  ['M34 a touch that starts on a link is the link\'s; on a card it pages', () => {
+  // --- M34, 3d#4: a touch on a control ---
+  ['M34 a touch that starts in a field or the chat is theirs; on a card it pages', () => {
     const { vs, pages } = make();
-    touch(vs, 'onDown', 500, { target: new FakeElement(true) }); touch(vs, 'onMove', 400); touch(vs, 'onUp', 400);
+    touch(vs, 'onDown', 500, { target: new FakeElement('input') }); touch(vs, 'onMove', 400); touch(vs, 'onUp', 400);
+    touch(vs, 'onDown', 500, { target: new FakeElement('', false, new FakeElement('#agent')) }); touch(vs, 'onMove', 400); touch(vs, 'onUp', 400);
     const ignored = pages.length === 0;
-    touch(vs, 'onDown', 500, { target: new FakeElement(false) }); touch(vs, 'onMove', 400); touch(vs, 'onUp', 400);
+    touch(vs, 'onDown', 500, { target: new FakeElement('') }); touch(vs, 'onMove', 400); touch(vs, 'onUp', 400);
     return ignored && pages.length === 1;
+  }],
+  ['3d#4 a swipe that starts on a link pages and its click is swallowed; a tap on it still clicks', () => {
+    const { vs, pages } = make();
+    const link = new FakeElement('a[href]');
+    touch(vs, 'onDown', 500, { target: link }); touch(vs, 'onMove', 480); touch(vs, 'onMove', 420); touch(vs, 'onUp', 420);
+    const paged = pages.length === 1;
+    const swallowed = !click(vs);
+    const once = click(vs); // only the one click the lift brought
+    frames(vs, 2000);
+    clock += 500;
+    touch(vs, 'onDown', 500, { target: link }); clock += 40; touch(vs, 'onMove', 497); clock += 40; touch(vs, 'onUp', 497); // a tap's jitter
+    const tap = pages.length === 1 && click(vs);
+    return paged && swallowed && once && tap;
+  }],
+  ['3d#4 a swipe that brought no click does not swallow a later key or tap', () => {
+    const { vs } = make();
+    const button = new FakeElement('button');
+    touch(vs, 'onDown', 500, { target: button }); touch(vs, 'onMove', 400); touch(vs, 'onUp', 400);
+    const key = click(vs, 0); // Enter on a focused link: a click with detail 0
+    touch(vs, 'onDown', 500, { target: button }); touch(vs, 'onUp', 500);
+    return key && click(vs);
+  }],
+  // --- 3d#2: one finger at a time ---
+  ['3d#2 a pinch is no swipe: a second finger cancels, the next swipe waits for every finger to lift', () => {
+    const { vs, pages } = make();
+    vs.target = vs.position = 1500;
+    const a = { pointerId: 1 };
+    const b = { pointerId: 2 };
+    touch(vs, 'onDown', 420, a); touch(vs, 'onDown', 300, b);
+    for (let i = 1; i <= 6; i++) { touch(vs, 'onMove', 420 + 10 * i, a); touch(vs, 'onMove', 300 - 10 * i, b); }
+    touch(vs, 'onUp', 360, b);
+    touch(vs, 'onMove', 300, a); touch(vs, 'onMove', 200, a); // the finger left behind: still not a swipe
+    touch(vs, 'onUp', 200, a);
+    const pinch = pages.length === 0 && vs.target === 1500;
+    touch(vs, 'onDown', 500, a); touch(vs, 'onMove', 400, a); touch(vs, 'onUp', 400, a);
+    return pinch && pages.length === 1 && vs.target === 3000;
+  }],
+  ['3d#2 another finger\'s moves and lift are not the swipe\'s', () => {
+    const { vs, pages } = make();
+    touch(vs, 'onDown', 500, { pointerId: 7 });
+    touch(vs, 'onMove', 100, { pointerId: 8 }); touch(vs, 'onUp', 100, { pointerId: 8 });
+    const none = pages.length === 0;
+    touch(vs, 'onMove', 440, { pointerId: 7 });
+    return none && pages.length === 1;
+  }],
+  // --- 3d#7: the wheel over a list that scrolls itself ---
+  ['3d#7 the wheel over a list scrolls the list while it can move, and its stream stays the list\'s', () => {
+    const { vs, pages } = make();
+    const list = FakeElement.list(100);
+    const chip = new FakeElement('a[href]', false, list);
+    clock += 1000;
+    const left = wheelOver(vs, chip, 60) && wheelOver(vs, chip, 60);
+    list.scrollTop = 200; // reached its end mid-swipe: the inertia that follows is still the list's
+    const latched = !wheelOver(vs, chip, 40) && !wheelOver(vs, chip, 30) && pages.length === 0;
+    clock += 400; // a new swipe after a pause: the list cannot move down, the descent steps
+    wheelOver(vs, chip, 60);
+    const stepped = pages.length === 1;
+    const up = wheelOver(vs, chip, -60, 400); // up it can move again: the list's
+    const card = !wheelOver(vs, new FakeElement(''), 60, 400);
+    return left && latched && stepped && up && card && pages.length === 2;
   }],
 ];
 

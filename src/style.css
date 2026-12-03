@@ -666,8 +666,10 @@ body.is-window #stage { cursor: default; }
 .text--compact .text__body { font-size: clamp(14px, 1.05vw, 16px); margin-top: 12px; }
 .text--compact .text__tags { gap: 5px; margin-top: 12px; }
 .text--compact .text__link { margin-top: 12px; }
-@media (max-height: 820px) and (--wide) {
-  .text--compact .text__body { display: none; }
+@media (--wide) {
+  @media (max-height: 820px) {
+    .text--compact .text__body { display: none; }
+  }
 }
 /* Beside the compact card, the hero stops short of it at every width. */
 @media (--wide) {
@@ -687,15 +689,17 @@ body.is-window #stage { cursor: default; }
 }
 /* A short, wide screen (a phone on its side, 844 × 390): the hero in a smaller size, so its words end above the bottom
    edge and clear the card beside it. */
-@media (--wide) and (max-height: 500px) {
-  .text--top { top: calc(80px + env(safe-area-inset-top, 0px)); }
-  .text--top .text__kicker { margin-bottom: 8px; }
-  .text--top .text__title { font-size: clamp(22px, 3.2vw, 30px); }
-  .text--top .text__body { font-size: 13px; line-height: 1.4; margin-top: 8px; }
-  .text--compact .text__tags { display: none; }
-  .text--left, .text--right { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
-  .text__title { font-size: clamp(22px, 3.4vw, 34px); }
-  .text__icon { display: none; }
+@media (--wide) {
+  @media (max-height: 500px) {
+    .text--top { top: calc(80px + env(safe-area-inset-top, 0px)); }
+    .text--top .text__kicker { margin-bottom: 8px; }
+    .text--top .text__title { font-size: clamp(22px, 3.2vw, 30px); }
+    .text--top .text__body { font-size: 13px; line-height: 1.4; margin-top: 8px; }
+    .text--compact .text__tags { display: none; }
+    .text--left, .text--right { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
+    .text__title { font-size: clamp(22px, 3.4vw, 34px); }
+    .text__icon { display: none; }
+  }
 }
 @media (--narrow) and (min-height: 900px) {
   .text--compact .text__tags { display: flex; }
@@ -824,8 +828,10 @@ body.is-window .peek { opacity: 0; }
 .text--trio .trio__card:nth-child(2) { grid-area: c2; align-self: center; }
 .text--trio .trio__card:nth-child(3) { grid-area: c3; align-self: end; }
 
-@media (max-height: 760px) and (--wide) { .trio__body { -webkit-line-clamp: 3; } .text--trio .trio__card .text__tags { display: none; } }
-@media (max-width: 900px) and (--wide) { .text--trio .trio__card .text__tags { display: none; } }
+@media (--wide) {
+  @media (max-height: 760px) { .trio__body { -webkit-line-clamp: 3; } .text--trio .trio__card .text__tags { display: none; } }
+  @media (max-width: 900px) { .text--trio .trio__card .text__tags { display: none; } }
+}
 @media (--narrow) {
   .text--trio { display: block; top: auto; left: 16px; right: 16px; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
   .text--trio .trio { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }

@@ -58,10 +58,21 @@ const WHEEL_HALF_LIFE_MS = 3000;
 const GLIDE_MIN_MS = 700;
 const GLIDE_MAX_MS = 1800;
 const GLIDE_MS_PER_PX = 1 / 3;
-/** What a touch that starts on it belongs to: a control, or the chat. A swipe anywhere else is the descent's. */
-const OWN_TOUCH = 'a[href], button, input, textarea, select, label, [contenteditable], #agent';
-/** Controls that own the keyboard while they have keyboard focus (Space presses a button, arrows move in a field). */
-const OWN_KEYS = 'a[href], button, input, textarea, select, [contenteditable], [tabindex]:not([tabindex="-1"])';
+/**
+ * What a touch that starts on it belongs to: a field (it takes the finger to place the caret or pick), or the chat. A
+ * touch that starts on a link or a button is followed like any other: a tap stays a tap and clicks it, a swipe past
+ * TOUCH_STEP pages and its click is swallowed (audit 3d#4: card titles and chip walls are links, and a swipe that
+ * started on one never paged). Lists that scroll themselves are owned too (`scrollsItself`).
+ */
+const OWN_TOUCH = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), #agent';
+/**
+ * Which keys a focused control keeps (audit 3d#0; M27 gave a control every key, and since every Tab stop on the page is
+ * a link or a button, the stepping keys died after one Tab). Natively a focused link leaves Space and the arrows to the
+ * page and a focused button keeps only Space (and Enter, which the descent never uses); a field keeps them all, and an
+ * element that scrolls itself keeps the arrows, Page and Home/End while it can still move that way.
+ */
+const OWN_ALL_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+const OWN_SPACE = 'button, [role="button"], summary';
 
 export class VirtualScroll {
   position = 0;
@@ -77,7 +88,19 @@ export class VirtualScroll {
   readonly bounds: Bounds[] = [];
   readonly total: number;
 
-  private pointer: { y: number; t: number; v: number } | null = null;
+  /**
+   * The touch swipe under way: which finger (pointerId), its last height and time, and its speed. One finger at a time:
+   * moves and lifts of any other are not this swipe's (audit 3d#2: every finger was diffed against the last one's
+   * height, so a pinch read as a long swipe and threw the visitor a stop back).
+   */
+  private readonly pointer = { active: false, id: -1, y: 0, t: 0, v: 0 };
+  /** Every finger on the screen now. A second one cancels the swipe; the next swipe begins once all are lifted. */
+  private readonly fingers = new Set<number>();
+  private multiTouch = false;
+  /** A touch swipe paged: the click its lift may bring (it started on a link or a button) is not a tap, and is swallowed. */
+  private swallowClick = false;
+  /** When the wheel last scrolled a list that scrolls itself: the rest of that stream stays the list's (`onWheel`). */
+  private wheelLatched = -Infinity;
   /** Every resting place on the route, in px, in order: each chamber's stations. */
   private readonly stops: number[] = [];
   /**
@@ -121,7 +144,8 @@ export class VirtualScroll {
     window.addEventListener('pointerdown', this.onDown);
     window.addEventListener('pointermove', this.onMove);
     window.addEventListener('pointerup', this.onUp);
-    window.addEventListener('pointercancel', this.onUp);
+    window.addEventListener('pointercancel', this.onCancel);
+    window.addEventListener('click', this.onClick, true);
   }
 
   detach(): void {
@@ -130,7 +154,8 @@ export class VirtualScroll {
     window.removeEventListener('pointerdown', this.onDown);
     window.removeEventListener('pointermove', this.onMove);
     window.removeEventListener('pointerup', this.onUp);
-    window.removeEventListener('pointercancel', this.onUp);
+    window.removeEventListener('pointercancel', this.onCancel);
+    window.removeEventListener('click', this.onClick, true);
   }
 
   /** One step down (or up, for a negative push): the descent always rests on a stop, never between two. */
@@ -259,13 +284,27 @@ export class VirtualScroll {
     return st;
   }
 
+  /**
+   * A wheel over a list that scrolls itself and can still move that way scrolls the list, as a touch on it does (audit
+   * 3d#7). The stream it began stays the list's until it pauses, as the browser latches a scroll gesture to its target:
+   * a list reaching its end mid-swipe does not hand the swipe's inertia to the descent.
+   */
   private onWheel = (e: WheelEvent): void => {
     if (!this.enabled) return;
+    const now = performance.now();
+    if (scrollsItself(e.target, Math.sign(e.deltaY))) {
+      this.wheelLatched = now;
+      return;
+    }
     e.preventDefault();
+    if (now - this.wheelLatched < WHEEL_PAUSE_MS) {
+      this.wheelLatched = now;
+      return;
+    }
     let dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 16;
     else if (e.deltaMode === 2) dy *= window.innerHeight;
-    this.wheelDelta(dy, performance.now());
+    this.wheelDelta(dy, now);
   };
 
   /** One wheel event's delta at time `now`: a new swipe takes the next stop at once, the old one's inertia is ignored. */
@@ -308,10 +347,7 @@ export class VirtualScroll {
 
   private onKey = (e: KeyboardEvent): void => {
     if (!this.enabled || e.altKey || e.ctrlKey || e.metaKey) return;
-    // A control with keyboard focus owns the keys: Space presses the focused button, arrows move in a field. Focus a
-    // mouse click left on a button is not keyboard focus (:focus-visible), so the arrows still page after a click.
-    const focused = document.activeElement;
-    if (focused instanceof HTMLElement && focused !== document.body && focused.matches(OWN_KEYS) && focused.matches(':focus-visible')) return;
+    if (this.keyOwned(e.key)) return;
     switch (e.key) {
       case 'ArrowDown':
       case 'PageDown':
@@ -335,44 +371,123 @@ export class VirtualScroll {
     }
   };
 
-  /** True when a touch that starts on this element is not the descent's: a control, the chat, or a list that scrolls. */
-  private ownsTouch(target: EventTarget | null): boolean {
-    if (!(target instanceof Element)) return false;
-    if (target.closest(OWN_TOUCH)) return true;
-    for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
-      const overflow = getComputedStyle(el).overflowY;
-      if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight) return true;
+  /**
+   * True when the focused element keeps this key (see OWN_ALL_KEYS, OWN_SPACE). A button keeps Space only while it has
+   * keyboard focus (:focus-visible): focus a mouse click left on it is not, and Space still pages after a click.
+   */
+  private keyOwned(key: string): boolean {
+    const focused = document.activeElement;
+    if (!(focused instanceof HTMLElement) || focused === document.body) return false;
+    if (focused.matches(OWN_ALL_KEYS)) return true;
+    switch (key) {
+      case ' ':
+        return focused.matches(OWN_SPACE) && focused.matches(':focus-visible');
+      case 'ArrowDown':
+      case 'PageDown':
+      case 'End':
+        return scrollsItself(focused, 1);
+      case 'ArrowUp':
+      case 'PageUp':
+      case 'Home':
+        return scrollsItself(focused, -1);
     }
     return false;
+  }
+
+  /** True when a touch that starts on this element is not the descent's: a field, the chat, or a list that scrolls. */
+  private ownsTouch(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    return target.closest(OWN_TOUCH) !== null || scrollsItself(target, 0);
   }
 
   // Touch: one swipe, one stop, taken as soon as the finger has moved TOUCH_STEP; a quick flick shorter than that
   // counts on release. Each new touch is a new swipe, so a second swipe works while the screen is still moving.
   private onDown = (e: PointerEvent): void => {
-    if (!this.enabled || e.pointerType === 'mouse' || this.ownsTouch(e.target)) return;
-    this.pointer = { y: e.clientY, t: performance.now(), v: 0 };
+    if (e.pointerType === 'mouse') return;
+    // A new touch: whatever a swipe before it paged, the click this one may bring is a tap's.
+    this.swallowClick = false;
+    this.fingers.add(e.pointerId);
+    if (this.fingers.size > 1) {
+      // A second finger (a pinch, a two-finger drag) is no swipe: drop the one under way until every finger is up.
+      this.multiTouch = true;
+      this.pointer.active = false;
+      return;
+    }
+    if (!this.enabled || this.multiTouch || this.ownsTouch(e.target)) return;
+    const p = this.pointer;
+    p.active = true;
+    p.id = e.pointerId;
+    p.y = e.clientY;
+    p.t = performance.now();
+    p.v = 0;
     this.touchAcc = 0;
     this.touchSpent = false;
   };
 
   private onMove = (e: PointerEvent): void => {
-    if (!this.pointer) return;
+    const p = this.pointer;
+    if (!p.active || e.pointerId !== p.id) return;
     const now = performance.now();
-    const dy = this.pointer.y - e.clientY;
-    const dt = Math.max(1, now - this.pointer.t);
-    this.pointer.v = this.pointer.v * 0.6 + (dy / dt) * 0.4;
-    this.pointer.y = e.clientY;
-    this.pointer.t = now;
+    const dy = p.y - e.clientY;
+    const dt = Math.max(1, now - p.t);
+    p.v = p.v * 0.6 + (dy / dt) * 0.4;
+    p.y = e.clientY;
+    p.t = now;
     this.touchAcc += dy;
     if (!this.touchSpent && Math.abs(this.touchAcc) >= TOUCH_STEP) {
       this.page(this.touchAcc > 0 ? 1 : -1);
       this.touchSpent = true;
+      this.swallowClick = true;
     }
   };
 
-  private onUp = (): void => {
-    if (!this.pointer) return;
-    if (!this.touchSpent && Math.abs(this.pointer.v) > 0.5) this.page(this.pointer.v > 0 ? 1 : -1);
-    this.pointer = null;
+  private onUp = (e: PointerEvent): void => {
+    const p = this.pointer;
+    if (p.active && e.pointerId === p.id) {
+      if (!this.touchSpent && Math.abs(p.v) > 0.5) {
+        this.page(p.v > 0 ? 1 : -1);
+        this.swallowClick = true;
+      }
+      p.active = false;
+    }
+    this.lift(e.pointerId);
   };
+
+  /** The browser took the touch over: the swipe ends where it is, with no flick. */
+  private onCancel = (e: PointerEvent): void => {
+    if (e.pointerId === this.pointer.id) this.pointer.active = false;
+    this.lift(e.pointerId);
+  };
+
+  private lift(id: number): void {
+    this.fingers.delete(id);
+    if (this.fingers.size === 0) this.multiTouch = false;
+  }
+
+  /**
+   * The click a paging swipe's lift brings is swallowed before anything hears it (captured on the window). Only a
+   * pointer's click (detail > 0): a click from the keyboard is never a swipe's, and the next touch disarms it.
+   */
+  private onClick = (e: MouseEvent): void => {
+    if (!this.swallowClick || e.detail === 0) return;
+    this.swallowClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+}
+
+/**
+ * True when an element under `target` (it or an ancestor) scrolls itself and can still move in direction `dir` (1 down,
+ * -1 up; 0: either way). The wheel, the keys and a touch share it: such a list is scrolled, the descent waits.
+ */
+function scrollsItself(target: EventTarget | null, dir: number): boolean {
+  if (!(target instanceof Element)) return false;
+  for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollHeight <= el.clientHeight) continue;
+    const overflow = getComputedStyle(el).overflowY;
+    if (overflow !== 'auto' && overflow !== 'scroll') continue;
+    if (dir === 0) return true;
+    if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+  }
+  return false;
 }

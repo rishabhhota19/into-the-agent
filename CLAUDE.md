@@ -23,11 +23,14 @@ repo: https://github.com/rishabhhota19/portfolio — `CLAUDE.md`, `docs/handoff/
 - Moving: the descent always rests on a stop. One swipe, wheel push, key or touch swipe is one step, a glide to the next
   stop; a rail click or a link is a travel through everything between (`src/scroll/VirtualScroll.ts`). Slow wheel
   notches add up (the push fades, it is not reset at a pause); a window pauses the glide; under reduced motion steps
-  and travels are cuts. Swipes are heard on the whole window; a touch on a link, a button or the chat is theirs, and
-  a keyboard-focused control keeps Space and the arrows.
+  and travels are cuts. Swipes are heard on the whole window, one finger at a time (a second finger cancels); a touch
+  in a field or the chat is theirs, and one that starts on a link or a button is a tap unless it moves past the step,
+  when it pages and its click is swallowed. A focused field keeps every key, a keyboard-focused button keeps Space
+  only, a focused link keeps none; the wheel, the keys and a touch over a list that scrolls itself scroll the list.
 - One phone breakpoint, `src/ui/breakpoint.ts`: the code asks `matchMedia(NARROW)`, style.css writes
-  `@media (--narrow)` / `(--wide)` and `vite.config.ts` fills in the same query. Layouts were checked at 320×568,
-  375×667, 768×1024, 844×390 and 1456×816.
+  `@media (--narrow)` / `(--wide)` and `vite.config.ts` fills in the same query. WIDE is NARROW's exact complement
+  (`not all and …`), so `(--wide)` stands alone in its @media with other conditions nested inside (the build stops
+  otherwise). Layouts were checked at 320×568, 375×667, 768×1024, 844×390 and 1456×816.
 - Every link inside the descent is an address `Experience.follow` understands: `#project:slug`, `#item:chamber/slug`
   (any item's window), `#skill:slug` (a skill and the projects, papers and roles whose `skills:` front matter lists
   it), `#go:chamber`, `#ask`. Skills come from the portfolio's `content/profile/skills.md`; a skill links to work only

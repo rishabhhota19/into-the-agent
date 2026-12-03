@@ -15,8 +15,10 @@ import {
 import { BASE_FOV, makePose } from '../../camera/Rig';
 import type { Item, Section } from '../../content/types';
 import { clamp } from '../../util/noise';
+import type { Quality } from '../../experience/Quality';
 import type { BuildContext } from '../Chapter';
 import { Hall, HallPalette } from './Hall';
+import { CHALK_FONT, drawSlate, type Entry } from './slate';
 
 /** The slate, in metres (the canvas has the same proportions), and the wooden frame around it. */
 const SLATE_W = 3.2;
@@ -38,17 +40,15 @@ const FARTHEST = 5.5;
 const ARRIVE_S = 1.2;
 const LEAVE_S = 0.8;
 const STAY_T = 0.02;
-/** A free handwriting face from Google Fonts (index.html loads it); the site's own face stands in if it is late. */
-const CHALK_FONT = '"Caveat", "Instrument Sans", system-ui, sans-serif';
+const TAN_HALF = Math.tan(((BASE_FOV / 2) * Math.PI) / 180);
 const FONT_WAIT_MS = 2500;
-
-/** One line of his education as the content build writes it: degree, school, dates, grade. */
-interface Entry {
-  degree: string;
-  school: string;
-  dates: string;
-  grade: string;
-}
+/**
+ * The slate's canvas width (px), per tier: the board as wide as it will be on this screen in device pixels, held
+ * between these. Fixed at 1600 for all but the lightest tier, a phone, whose board is a few hundred device pixels wide,
+ * kept a 1600 × 1000 texture and its mipmaps on the GPU (audit 3d#6). The floor leaves room for a window made larger
+ * after the board is drawn (it is drawn once).
+ */
+const SLATE_PX: Record<Quality['tier'], [number, number]> = { full: [1024, 1600], medium: [768, 1024], light: [512, 1024] };
 
 const entryOf = (it: Item): Entry => ({ degree: it.title, school: it.summary, dates: it.kicker, grade: it.tags[0] ?? '' });
 
@@ -131,9 +131,16 @@ export class Board extends Hall {
     this.up.crossVectors(this.right, this.ahead).normalize();
 
     await this.font;
-    const map = new CanvasTexture(drawSlate(this.entries, ctx.quality.tier === 'light' ? 1024 : 1600));
+    const width = this.slateWidth(ctx.quality);
+    const canvas = drawSlate(this.entries, width, Math.round((width * SLATE_H) / SLATE_W));
+    const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy());
+    // Drawn once and never redrawn: once on the GPU, the canvas's own pixels are let go.
+    map.onUpdate = () => {
+      canvas.width = canvas.height = 0;
+      map.onUpdate = null;
+    };
 
     // The slate: the chalk catches the chamber's light, and glows a little of its own so it reads in any corner of it.
     const slate = new Mesh(
@@ -182,16 +189,34 @@ export class Board extends Hall {
     Object.assign(this.free, { left, top, right, bottom });
   }
 
+  /** How far away the board would stand to fill its free place on a screen of this shape (before FARTHEST). */
+  private fit(aspect: number): number {
+    const f = this.free;
+    const w = Math.max(0.05, f.right - f.left);
+    const h = Math.max(0.05, f.bottom - f.top);
+    return Math.max(NEAREST, BOARD_W / (FILL * w * 2 * TAN_HALF * aspect), BOARD_H / (FILL * h * 2 * TAN_HALF));
+  }
+
+  /**
+   * The slate's canvas width: its width on screen in device pixels (the share of the screen's width it covers at rest,
+   * the same whether it stands at its fit or nearer and smaller), on this screen or turned on its side, whichever is
+   * wider, held within the tier's range.
+   */
+  private slateWidth(q: Quality): number {
+    const W = window.innerWidth;
+    const H = Math.max(1, window.innerHeight);
+    const onScreen = (w: number, h: number): number => (SLATE_W / (this.fit(w / h) * 2 * TAN_HALF * (w / h))) * w * q.dpr;
+    const [lo, hi] = SLATE_PX[q.tier];
+    return Math.round(clamp(Math.max(onScreen(W, H), onScreen(H, W)), lo, hi));
+  }
+
   /**
    * Where the board rests for a screen of this shape: as near as lets it fill its free place without leaving it, in the
    * middle of it; how it faces the visitor there; and where it waits and leaves to.
    */
   private place(aspect: number): void {
-    const tanHalf = Math.tan(((BASE_FOV / 2) * Math.PI) / 180);
     const f = this.free;
-    const w = Math.max(0.05, f.right - f.left);
-    const h = Math.max(0.05, f.bottom - f.top);
-    const fit = Math.max(NEAREST, BOARD_W / (FILL * w * 2 * tanHalf * aspect), BOARD_H / (FILL * h * 2 * tanHalf));
+    const fit = this.fit(aspect);
     const d = Math.min(fit, FARTHEST);
     this.size = d / fit;
     // The free place's middle, in the screen's own terms (-1 to 1 across, -1 to 1 up), at that distance.
@@ -200,8 +225,8 @@ export class Board extends Hall {
     this.rest
       .copy(this.eye)
       .addScaledVector(this.ahead, d)
-      .addScaledVector(this.right, x * d * tanHalf * aspect)
-      .addScaledVector(this.up, y * d * tanHalf);
+      .addScaledVector(this.right, x * d * TAN_HALF * aspect)
+      .addScaledVector(this.up, y * d * TAN_HALF);
     // Facing the visitor square on: its front (+z) back along the view, parallel to the screen wherever it stands in it.
     // (Turned toward the camera's position instead, a board off to one side drew wider than its fit and ran off the edge.)
     this.m.lookAt(this.origin, this.ahead, this.up); // z = origin − ahead: toward the visitor
@@ -263,113 +288,4 @@ export class Board extends Hall {
     }
     b.visible = want || k < 1;
   }
-}
-
-/**
- * The slate's picture, drawn once: dark green with old chalk dust, each entry in chalk (degree, school, then dates and
- * the grade), the strokes broken up a little the way chalk catches the board.
- */
-function drawSlate(entries: Entry[], width: number): HTMLCanvasElement {
-  const height = Math.round((width * SLATE_H) / SLATE_W);
-  const s = width / 1600;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d')!;
-
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#30503c');
-  bg.addColorStop(1, '#223a2c');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-  // Old chalk dust and the arcs of an eraser, the same every time (a fixed sequence, not chance).
-  let seed = 7;
-  const next = (): number => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 26; i++) {
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, 'rgba(236, 240, 228, 0.05)');
-    g.addColorStop(1, 'rgba(236, 240, 228, 0)');
-    ctx.save();
-    ctx.translate(next() * width, next() * height);
-    ctx.scale((120 + next() * 260) * s, (50 + next() * 110) * s);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.strokeStyle = 'rgba(236, 240, 228, 0.035)';
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 7; i++) {
-    ctx.lineWidth = (60 + next() * 50) * s;
-    ctx.beginPath();
-    const x = next() * width;
-    const y = next() * height;
-    ctx.arc(x, y, (260 + next() * 300) * s, -0.6 - next(), 0.4 + next());
-    ctx.stroke();
-  }
-
-  // The chalk, on a layer of its own so its grain does not touch the slate.
-  const chalk = document.createElement('canvas');
-  chalk.width = width;
-  chalk.height = height;
-  const c = chalk.getContext('2d')!;
-  const marginX = 110 * s;
-  const top = 92 * s;
-  const usable = height - top - 84 * s;
-  const n = Math.max(1, entries.length);
-  const block = usable / n;
-  const maxW = width - 2 * marginX;
-  // One size for every entry, as large as the block allows and as the widest line fits.
-  let size = Math.min(block * 0.34, 96 * s);
-  const font = (px: number): string => `600 ${Math.round(px)}px ${CHALK_FONT}`;
-  for (const e of entries) {
-    for (const [text, k] of [[e.degree, 1], [e.school, 0.66], [`${e.dates}   ${e.grade}`, 0.6]] as const) {
-      c.font = font(size * k);
-      const w = c.measureText(text).width;
-      if (w > maxW) size *= maxW / w;
-    }
-  }
-  c.textBaseline = 'alphabetic';
-  c.shadowColor = 'rgba(250, 250, 240, 0.35)';
-  c.shadowBlur = 5 * s;
-  entries.forEach((e, i) => {
-    const y = top + block * i;
-    c.fillStyle = 'rgba(246, 245, 234, 0.96)';
-    c.font = font(size);
-    c.fillText(e.degree, marginX, y + size);
-    c.fillStyle = 'rgba(232, 236, 222, 0.88)';
-    c.font = font(size * 0.66);
-    c.fillText(e.school, marginX, y + size * 1.86);
-    c.font = font(size * 0.6);
-    c.fillText(e.dates, marginX, y + size * 2.62);
-    if (e.grade) {
-      // The grade in yellow chalk, after the dates.
-      const at = marginX + c.measureText(`${e.dates}   `).width;
-      c.fillStyle = 'rgba(244, 214, 122, 0.95)';
-      c.fillText(e.grade, at, y + size * 2.62);
-    }
-    if (i < entries.length - 1) {
-      // A short chalk rule between entries.
-      c.shadowBlur = 0;
-      c.strokeStyle = 'rgba(232, 236, 222, 0.28)';
-      c.lineWidth = 3 * s;
-      c.beginPath();
-      c.moveTo(marginX, y + block - 0.16 * block);
-      c.lineTo(marginX + 180 * s, y + block - 0.17 * block);
-      c.stroke();
-      c.shadowBlur = 5 * s;
-    }
-  });
-  // Chalk grain: every stroke loses a little here and there.
-  const img = c.getImageData(0, 0, width, height);
-  const px = img.data;
-  for (let i = 3, p = 0; i < px.length; i += 4, p++) {
-    if (px[i] === 0) continue;
-    const h = Math.imul(p ^ (p >>> 7), 0x2c1b3c6d) >>> 24;
-    px[i] = (px[i] * (150 + (h % 106))) >> 8;
-  }
-  c.putImageData(img, 0, 0);
-  ctx.drawImage(chalk, 0, 0);
-  return canvas;
 }
