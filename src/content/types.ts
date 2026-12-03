@@ -76,9 +76,11 @@ export interface SiteContent {
       kicker: string;
       title: string;
       body: string;
-      /** The top projects card beside the hero on the first frame; by project slug, `about` is its short description and
-       *  `short` the name its button carries on a small phone. */
-      top?: { title: string; sub: string; about: Record<string, string>; short: Record<string, string> };
+      /** The numbers under the hero: one figure and a few words each. */
+      facts?: { n: string; label: string }[];
+      /** The top projects card beside the hero on the first frame; by project slug, its name there, the shorter name its
+       *  button carries on a small phone, and one line about it. */
+      top?: { title: string; sub: string; projects: Record<string, { name: string; short: string; about: string }> };
     };
     /** The one-glance work history: role, company, years, newest first. */
     history?: { body: string; roles: { title: string; company: string; years: string }[] };

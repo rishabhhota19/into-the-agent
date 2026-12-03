@@ -88,6 +88,9 @@ export class Overlay {
           iconFor(txt.slug) +
           `<h2 class="text__title">${title}</h2>` +
           (txt.sub ? `<p class="text__sub">${esc(txt.sub)}</p>` : '');
+        const facts = txt.facts?.length
+          ? `<ul class="facts">${txt.facts.map((f) => `<li><strong class="facts__n">${esc(f.n)}</strong> <span class="facts__label">${esc(f.label)}</span></li>`).join('')}</ul>`
+          : '';
         const picks = txt.picks?.length
           ? `<ul class="picks">${txt.picks
               .map(
@@ -101,7 +104,7 @@ export class Overlay {
         const drawn = txt.drawn?.length ? `<ul class="sr-only">${txt.drawn.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
         el.innerHTML = cards
           ? `<div class="trio__head">${head}</div>${cards}`
-          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + picks + tags + link + drawn;
+          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + facts + picks + tags + link + drawn;
         this.texts.appendChild(el);
         this.nodes.push({ chapter: k, t: txt.t, half, el, on: false });
       }

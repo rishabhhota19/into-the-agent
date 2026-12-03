@@ -77,21 +77,25 @@ export class Gantry extends Chapter {
         kicker: home.hero?.kicker ?? `${site.role} · ${site.location}`,
         title: home.hero?.title ?? (rest ? `${lead} <em>${rest}</em>` : lead),
         body: home.hero?.body ?? home.now,
+        facts: home.hero?.facts,
       },
-      // Beside it on the same first frame, in the lower right corner: the top projects, each with two lines and a button
-      // that opens it. The heading and the two lines are this site's own (hero.json), the names come from the content.
+      // Beside it on the same first frame, in the lower right corner: the top projects, each with one line and a button
+      // that opens it. The words are this site's own (hero.json); which projects, and their order, come from the content.
       {
         t: 0,
         align: 'right',
         compact: true,
         title: home.hero?.top?.title ?? 'Top projects from <em>Rishabh</em>',
         sub: home.hero?.top?.sub,
-        picks: best.map((p) => ({
-          title: p.title,
-          short: home.hero?.top?.short[p.slug] ?? p.title,
-          body: home.hero?.top?.about[p.slug] ?? p.summary,
-          link: { label: 'Open', href: `#project:${p.slug}` },
-        })),
+        picks: best.map((p) => {
+          const own = home.hero?.top?.projects[p.slug];
+          return {
+            title: own?.name ?? p.title,
+            short: own?.short ?? p.title,
+            body: own?.about ?? p.summary,
+            link: { label: 'Open', href: `#project:${p.slug}` },
+          };
+        }),
       },
       // The best work, straight away and all at once: the first three projects in the site's best-first order, side by
       // side on one stop, each opening its window.

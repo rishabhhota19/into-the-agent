@@ -667,15 +667,20 @@ body.is-window #stage { cursor: default; }
 .text__sub { margin: 8px 0 0; color: var(--accent); font-size: clamp(14px, 1.15vw, 17px); line-height: 1.35; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
 .picks { list-style: none; margin: 14px 0 0; padding: 0; }
 .pick { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
-.pick__title { margin: 0; font-weight: 500; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.2; color: var(--ink); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
-.pick__body { grid-column: 1; margin: 0; font-size: 13.5px; line-height: 1.4; color: rgba(240, 246, 247, 0.9); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+.pick__title { margin: 0; font-weight: 500; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.2; color: var(--ink); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+.pick__body { grid-column: 1; margin: 0; font-size: 15px; line-height: 1.4; color: rgba(240, 246, 247, 0.9); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
 .pick .pick__link { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 7px 12px 7px 14px; font-size: 13px; }
 .pick__short { display: none; }
+/* The numbers under the hero: the figure large, its few words small. */
+.facts { list-style: none; display: flex; gap: 28px; margin: 24px 0 0; padding: 0; }
+.facts li { flex: 0 1 auto; max-width: 15ch; }
+.facts__n { display: block; font-weight: 500; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--accent); white-space: nowrap; }
+.facts__label { display: block; margin-top: 4px; font-size: 14px; line-height: 1.3; color: rgba(240, 246, 247, 0.94); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
 /* Beside the compact card, the hero stops short of it at every width. */
 @media (--wide) {
   .texts:has(.text--compact.is-on) .text--top.is-on { max-width: min(560px, calc(58vw - 72px)); }
 }
-/* Phones: the hero under the header, the card at the bottom with each project's name and button; the two lines about
+/* Phones: the hero under the header, the card at the bottom with each project's name and button; the line about
    each only where the screen is tall enough for them and the hero. */
 @media (--narrow) {
   .text--top { top: calc(160px + env(safe-area-inset-top, 0px)); bottom: auto; }
@@ -683,8 +688,11 @@ body.is-window #stage { cursor: default; }
   .text--compact .text__title { font-size: 22px; }
   .text--compact .text__sub { font-size: 13px; margin-top: 4px; }
   .picks { margin-top: 8px; }
+  .facts { gap: 14px; margin-top: 14px; }
+  .facts__n { font-size: 24px; }
+  .facts__label { font-size: 12px; margin-top: 2px; }
   .pick { padding: 5px 0; }
-  .pick__title { font-size: 14px; }
+  .pick__title { font-size: 15px; }
   .pick__body { display: none; }
   .pick .pick__link { grid-row: 1; }
   .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 14px; line-height: 1.45; margin-top: 12px; }
@@ -697,6 +705,9 @@ body.is-window #stage { cursor: default; }
     .text--top .text__kicker { margin-bottom: 8px; }
     .text--top .text__title { font-size: clamp(22px, 3.2vw, 30px); }
     .text--top .text__body { font-size: 13px; line-height: 1.4; margin-top: 8px; }
+    .facts { margin-top: 12px; gap: 18px; }
+    .facts__n { font-size: 24px; }
+    .facts__label { font-size: 12px; }
     .pick { padding: 4px 0; }
     .pick__body { display: none; }
     .pick .pick__link { grid-row: 1; }
@@ -705,9 +716,13 @@ body.is-window #stage { cursor: default; }
     .text__icon { display: none; }
   }
 }
-/* A phone without room for a row each (an iPhone with its browser bars, 375 × 667): one row of buttons, each named after
-   its project, and the hero the full width. */
-@media (--narrow) and (max-height: 800px) {
+@media (--narrow) and (min-height: 800px) {
+  .pick__body { display: block; font-size: 14px; }
+  .pick .pick__link { grid-row: 1 / span 2; }
+}
+/* A phone without room for a row each (an iPhone with its browser bars, 375 × 667): one row of buttons, each named
+   after its project, and the hero the full width. */
+@media (--narrow) and (max-height: 700px) {
   .text--top { max-width: none; }
   .text--compact .text__title { font-size: 20px; }
   .text--compact .text__sub { font-size: 12px; margin-top: 2px; }

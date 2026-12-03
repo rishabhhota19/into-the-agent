@@ -1,19 +1,40 @@
 {
   "kicker": "Sr. AI Researcher · Simplilearn · Bengaluru",
   "title": "I turn new AI research into <em>systems that ship.</em>",
-  "body": "Founding AI Engineer at OsteosConnect: led a knee X-ray pipeline that grades osteoarthritis at 98% accuracy and AUC, tested in a randomised controlled trial at SRM Medical College, Trichy, and in production at Fortis Hospital. Now Sr. AI Researcher at Simplilearn. Built the Product Launch System, in use as an internal tool; LCSNet is published in Elsevier. Open to AI, GenAI/LLM, agentic and forward-deployed engineering roles — full-time or freelance.",
+  "body": "AI engineer building LLM agents, RAG and medical imaging AI. Open to full-time and freelance roles.",
+  "facts": [
+    {
+      "n": "98%",
+      "label": "accurate knee X-ray AI"
+    },
+    {
+      "n": "<2 min",
+      "label": "from X-ray to doctor's report"
+    },
+    {
+      "n": "3",
+      "label": "research papers published"
+    }
+  ],
   "top": {
     "title": "Top projects from <em>Rishabh</em>",
     "sub": "Nearly 4 years in industry. 6 years of AI research.",
-    "about": {
-      "product-launch-system": "One AI system takes a programme sheet to print-ready, editable artwork. Three teams, 88 tested versions.",
-      "oa-classification": "A knee X-ray becomes a doctor's report in under 2 minutes, at 98% accuracy. In production at Fortis Hospital.",
-      "portfolio-agent": "Dumbledore, the AI agent on this site, answers recruiters from 25 free models behind one gateway, for ₹0 a month."
-    },
-    "short": {
-      "product-launch-system": "Launch System",
-      "oa-classification": "Knee X-ray AI",
-      "portfolio-agent": "Dumbledore"
+    "projects": {
+      "product-launch-system": {
+        "name": "Product Launch System",
+        "short": "Launch System",
+        "about": "Turns a programme sheet into print-ready artwork."
+      },
+      "oa-classification": {
+        "name": "Osteoarthritis X-ray AI",
+        "short": "Knee X-ray AI",
+        "about": "Grades knee X-rays. Live at Fortis Hospital."
+      },
+      "portfolio-agent": {
+        "name": "AI Portfolio Agent",
+        "short": "Dumbledore",
+        "about": "Answers recruiters on this site, for ₹0 a month."
+      }
     }
   }
 }

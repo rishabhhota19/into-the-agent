@@ -27,7 +27,9 @@ export interface StationText {
   title: string;
   /** A sub-heading under the title. */
   sub?: string;
-  /** A short list inside the card: a name, two lines about it and a small button each (on a small phone only the button, named `short`). */
+  /** Big numbers under the words, a few words each. */
+  facts?: { n: string; label: string }[];
+  /** A short list inside the card: a name, a line about it and a small button each (on a small phone only the button, named `short`). */
   picks?: { title: string; short: string; body: string; link: Link }[];
   body?: string;
   /** Chips under the body: words, or things to open. */
