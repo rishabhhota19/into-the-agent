@@ -29,12 +29,10 @@ export class Overlay {
   private readonly brand = document.querySelector('.brand') as HTMLElement;
   private readonly hint = document.getElementById('hint') as HTMLDivElement;
   private readonly texts = document.getElementById('texts') as HTMLDivElement;
-  private readonly nodes: { chapter: number; t: number; half: number; el: HTMLElement }[] = [];
+  private readonly nodes: { chapter: number; t: number; half: number; el: HTMLElement; on: boolean }[] = [];
   private hintShown = false;
   /** Fired for every link that points inside the descent (`#project:`, `#item:`, `#skill:`, `#go:`, `#ask`). */
   onLink?: (href: string) => void;
-  /** The station text showing right now, for anything that must keep out of its way. */
-  active: HTMLElement | null = null;
 
   constructor(chapters: Chapter[]) {
     const depth = document.getElementById('gate-depth');
@@ -46,7 +44,8 @@ export class Overlay {
       this.onLink?.(a.getAttribute('href') ?? '');
     });
     chapters.forEach((c, k) => {
-      const ts = c.texts.map((x) => x.t).sort((a, b) => a - b);
+      // Distinct stops only: two cards on one stop must not make the gap between stops zero.
+      const ts = [...new Set(c.texts.map((x) => x.t))].sort((a, b) => a - b);
       let gap = 1;
       for (let i = 1; i < ts.length; i++) gap = Math.min(gap, ts[i] - ts[i - 1]);
       const half = Math.min(0.11, gap * 0.42);
@@ -55,22 +54,46 @@ export class Overlay {
         const long = txt.title.replace(/<[^>]*>/g, '').length > 70;
         // A wall of chips (a skill group, a trio of certificates) gets a wider, quieter card.
         const wall = (txt.tags?.length ?? 0) > 4 && txt.tags!.some((t) => typeof t !== 'string' && (t.href || t.note));
-        el.className = `text text--${txt.align}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
+        el.className = `text text--${txt.align}${txt.top ? ' text--top' : ''}${txt.compact ? ' text--compact' : ''}${txt.cards ? ' text--trio' : ''}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
         el.style.setProperty('--accent', `#${c.accent.getHexString()}`);
         const tags = txt.tags?.length ? `<ul class="text__tags">${txt.tags.map(chipHtml).join('')}</ul>` : '';
         const internal = txt.link?.href.startsWith('#') ?? false;
         const link = txt.link
-          ? `<a class="text__link" href="${esc(txt.link.href)}"${internal ? '' : ' target="_blank" rel="noopener"'}>${esc(txt.link.label)} →</a>`
+          ? `<a class="text__link" href="${esc(txt.link.href)}"${internal ? '' : ' target="_blank" rel="noopener"'}>${esc(txt.link.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`
           : '';
-        el.innerHTML =
+        // A card that opens something inside the descent opens it from its title too: the biggest thing on screen.
+        const title = internal ? `<a class="text__title-link" href="${esc(txt.link!.href)}" tabindex="-1">${txt.title}</a>` : txt.title;
+        // Cards side by side: each its own clickable title, words, chips and pill.
+        const cards = txt.cards?.length
+          ? `<div class="trio">${txt.cards
+              .map((card) => {
+                const href = card.link ? esc(card.link.href) : '';
+                const inside = card.link?.href.startsWith('#') ?? false;
+                return (
+                  `<article class="trio__card">` +
+                  (card.kicker ? `<p class="trio__kicker mono">${esc(card.kicker)}</p>` : '') +
+                  `<h3 class="trio__title">${card.link && inside ? `<a class="text__title-link" href="${href}" tabindex="-1">${esc(card.title)}</a>` : esc(card.title)}</h3>` +
+                  (card.body ? `<p class="trio__body">${esc(card.body)}</p>` : '') +
+                  (card.tags?.length ? `<ul class="text__tags">${card.tags.map(chipHtml).join('')}</ul>` : '') +
+                  (card.link
+                    ? `<a class="text__link" href="${href}"${inside ? '' : ' target="_blank" rel="noopener"'}>${esc(card.link.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`
+                    : '') +
+                  `</article>`
+                );
+              })
+              .join('')}</div>`
+          : '';
+        const head =
           (txt.kicker ? `<p class="text__kicker mono">${esc(txt.kicker)}</p>` : '') +
           iconFor(txt.slug) +
-          `<h2 class="text__title">${txt.title}</h2>` +
-          (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') +
-          tags +
-          link;
+          `<h2 class="text__title">${title}</h2>`;
+        // What the scene writes at this stop (the chalkboard's lines), for screen readers: the picture cannot be read out.
+        const drawn = txt.drawn?.length ? `<ul class="sr-only">${txt.drawn.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
+        el.innerHTML = cards
+          ? `<div class="trio__head">${head}</div>${cards}`
+          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + tags + link + drawn;
         this.texts.appendChild(el);
-        this.nodes.push({ chapter: k, t: txt.t, half, el });
+        this.nodes.push({ chapter: k, t: txt.t, half, el, on: false });
       }
     });
   }
@@ -86,13 +109,25 @@ export class Overlay {
     this.status.textContent = 'descending';
     this.bar.style.width = '100%';
     window.setTimeout(() => {
+      // Faded out and out of reach: its link no longer takes keyboard focus or a click.
       this.gate.classList.add('is-off');
+      this.gate.inert = true;
       this.brand.classList.add('is-on');
       onStart();
       window.setTimeout(() => {
         if (!this.hintShown) this.hint.classList.add('is-on');
       }, 2200);
     }, 350);
+  }
+
+  /** Chamber k's heading (its first station text), for laying out what the scene brings up beside it. */
+  heading(k: number): HTMLElement | null {
+    return this.nodes.find((n) => n.chapter === k)?.el ?? null;
+  }
+
+  /** While a window covers the descent, the station texts behind it are out of reach of the keyboard and the pointer. */
+  setCovered(covered: boolean): void {
+    this.texts.inert = covered;
   }
 
   fail(message: string): void {
@@ -105,12 +140,12 @@ export class Overlay {
       this.hintShown = true;
       this.hint.classList.remove('is-on');
     }
-    let active: HTMLElement | null = null;
+    // Every frame, so nothing here allocates, and the page is touched only when a text comes on or goes off.
     for (const n of this.nodes) {
       const on = !st.plunging && !st.traveling && n.chapter === st.chapter && Math.abs(n.t - st.t) < n.half;
+      if (on === n.on) continue;
+      n.on = on;
       n.el.classList.toggle('is-on', on);
-      if (on) active = n.el;
     }
-    this.active = active;
   }
 }

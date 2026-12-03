@@ -1,4 +1,4 @@
-"""Headless pass over the built demo: open the gate, visit stations, stop inside a plunge, land in the halls.
+"""Headless pass over the built demo: wait for the gate, visit stations, stop inside a plunge, land in the halls.
 
     python tools/shoot.py dist tools/out [desk|phone|reduced]
 """
@@ -28,22 +28,24 @@ port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 msgs = []
-# (name, chapter, zone, fraction): zone "c" = content position, "p" = plunge position
+# (name, chamber id, zone, fraction): zone "c" = content position, "p" = plunge position; "sN" = the chamber's stop N.
+# Chambers are found by id: their order on the route comes from the content.
 SHOTS = [
-    ("01-arrival", 0, "c", 0.0),
-    ("02-wins", 0, "c", 0.42),
-    ("03-edge", 0, "c", 0.82),
-    ("04-plunge-stopped", 0, "p", 0.5),
-    ("05-projects-intro", 1, "c", 0.0),
-    ("06-project-1", 1, "c", "s1"),
-    ("07-project-2", 1, "c", "s2"),
-    ("08-projects-pit", 1, "p", 0.35),
-    ("09-research-1", 2, "c", "s1"),
-    ("10-experience-1", 3, "c", "s1"),
-    ("11-writing-1", 4, "c", "s1"),
-    ("12-services-1", 5, "c", "s1"),
-    ("12b-services-how", 5, "c", "s8"),
-    ("13-contact-1", 6, "c", "s1"),
+    ("01-arrival", "home", "c", 0.0),
+    ("02-best-work", "home", "c", 0.45),
+    ("03-edge", "home", "c", 0.9),
+    ("04-plunge-stopped", "home", "p", 0.5),
+    ("05-experience-1", "experience", "c", "s1"),
+    ("06-education-board", "education", "c", 0.0),
+    ("07-projects-intro", "projects", "c", 0.0),
+    ("08-project-1", "projects", "c", "s1"),
+    ("09-project-2", "projects", "c", "s2"),
+    ("10-projects-pit", "projects", "p", 0.35),
+    ("11-research-1", "research", "c", "s1"),
+    ("12-writing-1", "writing", "c", "s1"),
+    ("13-services-1", "services", "c", "s1"),
+    ("13b-services-how", "services", "c", "s8"),
+    ("14-contact-1", "contact", "c", "s1"),
 ]
 
 with sync_playwright() as p:
@@ -59,17 +61,17 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: msgs.append(f"pageerror: {str(e)[:300]}"))
     pg.on("requestfailed", lambda r: msgs.append(f"failed: {r.url}"))
     pg.goto(f"http://127.0.0.1:{port}/index.html?tier=full", wait_until="load")
-    pg.wait_for_selector("#gate-btn:not([disabled])", timeout=90000)
     pg.screenshot(path=str(OUT / f"{MODE}-00-gate.png"))
-    pg.click("#gate-btn")
+    pg.wait_for_selector("#gate.is-off", state="attached", timeout=90000)
     pg.wait_for_timeout(3000)
 
     def state():
         return pg.evaluate("() => { const e = window.__ita; const s = e.scroll.state; return { ch: s.chapter, t: +s.t.toFixed(2), u: +s.u.toFixed(2), plunging: s.plunging, smear: +e.scroll.smear.toFixed(2), traveling: s.traveling, tier: e.quality.tier, texts: [...document.querySelectorAll('.text.is-on')].length }; }")
 
-    def go(k, zone, frac):
-        if isinstance(frac, str):  # station index
-            frac = pg.evaluate("([k, i]) => window.__ita.chapters[k].stations[i]", [k, int(frac[1:])])
+    def go(cid, zone, frac):
+        k = pg.evaluate("(id) => window.__ita.chapters.findIndex((c) => c.id === id)", cid)
+        if isinstance(frac, str):  # a stop of the chamber, by its index (the last one if it has fewer)
+            frac = pg.evaluate("([k, i]) => { const s = window.__ita.chapters[k].stations; return s[Math.min(i, s.length - 1)]; }", [k, int(frac[1:])])
         pg.evaluate("([k, f, p]) => window.__ita.scroll.goTo(k, f, p)", [k, frac, zone == "p"])
 
     # Prove the plunge is scroll-driven and stoppable: scroll fast into it, then stop and wait.
@@ -93,7 +95,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(240)
             pg.screenshot(path=str(OUT / f"{MODE}-03b-plunge-moving.png"))
             print("03b-plunge-moving", state())
-        if name == "06-project-1":
+        if name == "08-project-1":
             # The project window: open from the station link, scroll its stage, move to the next, close.
             pg.click(".text.is-on a.text__link[href^='#project:']")
             pg.wait_for_timeout(2600)
@@ -109,7 +111,7 @@ with sync_playwright() as p:
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(1500)
             print("06e-closed", state())
-        if name == "13-contact-1":
+        if name == "14-contact-1":
             # The rail: click Home from the last chamber and warp back up through everything.
             print("13b-rail", pg.evaluate("() => ({ rail: [...document.querySelectorAll('.rail__btn')].map((b) => b.textContent.trim()), active: document.querySelector('.rail__btn[aria-current]')?.textContent.trim(), side: document.getElementById('rail').className })"))
             pg.click(".rail__btn[data-k='1']")

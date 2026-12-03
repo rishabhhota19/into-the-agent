@@ -55,14 +55,14 @@ export class Gantry extends Chapter {
     super();
     // The mouth tube reaches 70 below; the next chamber's entry tube meets it there.
     this.exit.set(0, -90, 0);
-    this.contentPx = 4100; // five stops: the hero, the work history and three showcase stops (the sticky Book a call button and the Dock sell)
+    this.contentPx = 3000; // three stops, one swipe each: the hero and the years, the best three builds, the heads-up at the shaft
     this.definePath([
       [new Vector3(0, 7.5, 27), new Vector3(0, -3, 0)],
       [new Vector3(9.5, 4, 15.5), new Vector3(0, -6, 0)],
       [new Vector3(3.6, 1.4, 5.2), new Vector3(0, -10, 0)],
       [new Vector3(3.2, -2.6, 0.8), new Vector3(3.2, -40, 0.8)],
     ]);
-    this.stations.push(0, 0.2, 0.42, 0.6, 0.78);
+    this.stations.push(0, 0.45, 0.9);
 
     const { site, home, sections } = content;
     const [lead, rest] = splitTagline(site.tagline);
@@ -73,34 +73,53 @@ export class Gantry extends Chapter {
       {
         t: 0,
         align: 'left',
+        top: true,
         kicker: home.hero?.kicker ?? `${site.role} · ${site.location}`,
         title: home.hero?.title ?? (rest ? `${lead} <em>${rest}</em>` : lead),
         body: home.hero?.body ?? home.now,
       },
-      // Where he has worked, at a glance: every role, newest first (the roles in detail are the next chamber but one).
+      // Beside it on the same first frame, in the lower right corner: the years and every role, newest first (the roles
+      // in detail are the next chamber but one). Its words are this site's own (hero.json), the roles come from the content.
       ...(home.history
         ? [
             {
-              t: 0.2,
+              t: 0,
               align: 'right' as const,
-              kicker: `work history · ${home.history.roles.length} roles`,
-              title: 'Where he has <em>worked.</em>',
-              body: home.history.body,
+              compact: true,
+              kicker: `${home.hero?.history?.kicker ?? 'experience'} · ${home.history.roles.length} roles`,
+              title: home.hero?.history?.title ?? 'Where he has <em>worked.</em>',
+              body: home.hero?.history?.body ?? home.history.body,
               tags: home.history.roles.map((r) => `${r.title} · ${r.company} · ${r.years}`),
               link: { label: 'The roles in detail', href: '#go:experience' },
             },
           ]
         : []),
-      // The best work, straight away: the first three projects in the site's best-first order, one stop each.
-      ...best.map((p, i): StationText => ({
-        t: [0.42, 0.6, 0.78][i],
-        align: i % 2 === 0 ? 'left' : 'right',
-        kicker: `best work · ${i + 1} of 3`,
-        title: p.title,
-        body: p.summary,
-        tags: p.tags.slice(0, 4),
-        link: { label: 'Open the project', href: `#project:${p.slug}` },
-      })),
+      // The best work, straight away and all at once: the first three projects in the site's best-first order, side by
+      // side on one stop, each opening its window.
+      {
+        t: 0.45,
+        align: 'left',
+        kicker: 'best work',
+        title: 'Three builds <em>that shipped.</em>',
+        cards: best.map((p) => ({
+          kicker: p.kicker,
+          title: p.title,
+          body: p.summary,
+          tags: p.tags.slice(0, 3),
+          link: { label: 'Open the project', href: `#project:${p.slug}` },
+        })),
+      },
+      // At the mouth of the shaft, before the first chamber: what is down there and how to move through it.
+      {
+        t: 0.9,
+        align: 'center',
+        kicker: 'before you go down',
+        title: `${sections.length} chambers <em>below.</em>`,
+        body:
+          'Each holds one part of his work: experience, education, skills, projects, research and more. One swipe takes you one step down; ' +
+          'the row at the top jumps straight to any chamber. Prefer to read? The written portfolio is one click away.',
+        link: { label: 'The written portfolio', href: site.url },
+      },
     ];
     this.texts.push(...texts);
   }

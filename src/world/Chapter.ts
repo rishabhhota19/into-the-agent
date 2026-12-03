@@ -18,6 +18,10 @@ export interface StationText {
   /** The content item this text is about, the same slug the written site's anchors use. */
   slug?: string;
   align: 'left' | 'right' | 'center';
+  /** Stands in the upper corner instead of the lower: one of two cards on the same stop. */
+  top?: boolean;
+  /** A smaller card (the first frame's experience card), so two fit on one stop. */
+  compact?: boolean;
   kicker?: string;
   /** May contain <em> for a dimmed run. */
   title: string;
@@ -25,6 +29,10 @@ export interface StationText {
   /** Chips under the body: words, or things to open. */
   tags?: (Chip | string)[];
   link?: Link;
+  /** Several cards on one stop, zigzagging across the screen (the best three builds), each with its own title, words and link. */
+  cards?: { kicker?: string; title: string; body?: string; tags?: string[]; link?: Link }[];
+  /** What the scene itself writes at this stop (the education chalkboard), as a list only screen readers hear. */
+  drawn?: string[];
 }
 
 export interface BuildContext {
@@ -89,6 +97,10 @@ export abstract class Chapter {
 
   abstract build(ctx: BuildContext): Promise<void> | void;
 
+  /**
+   * Each frame while the chamber is in view. `t` is the visitor's progress through it (1 once they are past it, 0 before
+   * they reach it); `current` is true only while they are in it, not passing through on a travel or dropping out of it.
+   */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  update(_dt: number, _t: number, _elapsed: number, _camera: PerspectiveCamera): void {}
+  update(_dt: number, _t: number, _elapsed: number, _camera: PerspectiveCamera, _current = false): void {}
 }

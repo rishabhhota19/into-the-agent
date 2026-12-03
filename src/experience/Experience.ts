@@ -13,6 +13,7 @@ import { presetFor, ProjectStage, PRESETS } from '../windows/ProjectStage';
 import type { Atmosphere } from '../world/World';
 import type { BuildContext, Chapter } from '../world/Chapter';
 import { Archive } from '../world/chapters/Archive';
+import { Board, BOARD_ASPECT } from '../world/chapters/Board';
 import { Dock } from '../world/chapters/Dock';
 import { Gantry } from '../world/chapters/Gantry';
 import { Hall, HallPalette } from '../world/chapters/Hall';
@@ -64,7 +65,7 @@ export class Experience {
   readonly content = SITE;
   quality: Quality;
   fps = 0;
-  /** Chambers built so far (the rest build ahead of you after the gate opens). */
+  /** Chambers built so far, in order: every one is built behind the gate (load), none after it opens. */
   built = 0;
   private stopped = false;
   private started = false;
@@ -75,14 +76,22 @@ export class Experience {
   private stageWarmed = false;
   /** Fired when the visitor arrives in another chamber. */
   onChapter?: (id: string) => void;
-  /** Chambers build one at a time, whoever asks: the build-ahead or a rail click. */
+  /** Each chamber's build, started once by whoever asks first; later askers wait for that same build. */
+  private readonly builds = new Map<number, Promise<void>>();
+  /** Builds run one at a time, in the order asked: they share the renderer, the scene and the lights' bookkeeping. */
   private buildChain: Promise<void> = Promise.resolve();
 
   private readonly pipeline: Pipeline;
   private readonly raycaster = new Raycaster();
   private readonly pointer = new Vector2();
   private pointerDown = { x: 0, y: 0, t: 0 };
+  /** True while a mouse is over the scene (the hover tag needs a pointer to stand beside). */
+  private pointerIn = false;
+  private readonly ndc = new Vector2();
+  private readonly hits: import('three').Intersection[] = [];
   private hoverSlug: string | null = null;
+  /** Where the descent stood last frame: when it moves, the scene moves under a still pointer. */
+  private lastPosition = -1;
   /** A short smear burst when a window opens or closes. */
   private burst = 0;
   private readonly stageAtmosphere: Atmosphere;
@@ -126,7 +135,9 @@ export class Experience {
       writing: (s) => new Archive(s),
       services: (s) => new Dock(s, SITE.dock),
       contact: (s) => new Timefold(s, this.village.target.texture),
-      // Walls of cards: the skills (each opening the work that used it) and the certificates.
+      // Education on a chalkboard that flies in at the door; walls of cards for the skills (each opening the work
+      // that used it) and the certificates.
+      education: (s) => new Board(s, PALETTES.education),
       skills: (s) => new Wall(s, PALETTES.skills),
       certifications: (s) => new Wall(s, PALETTES.certifications),
     };
@@ -134,7 +145,6 @@ export class Experience {
     this.world = new World(this.scene, this.chapters);
 
     this.scroll = new VirtualScroll(
-      canvas,
       this.chapters.map((c) => ({ content: c.contentPx, plunge: c.plungePx, stations: c.stations })),
       this.quality.reducedMotion,
     );
@@ -145,7 +155,10 @@ export class Experience {
     this.pipeline = new Pipeline(this.renderer, this.scene, this.rig.camera, this.quality);
     this.overlay = new Overlay(this.chapters);
     this.overlay.onLink = (href) => this.follow(href);
-    this.rail = new Rail(this.chapters, (k) => void this.travelTo(k));
+    this.rail = new Rail(this.chapters, (k) => void this.travelTo(k), {
+      home: 'The headline, the years, the best three builds',
+      ...Object.fromEntries(SITE.sections.map((s) => [s.id, s.intro])),
+    });
 
     this.stage = new ProjectStage(window.innerWidth / window.innerHeight, this.env);
     this.stageAtmosphere = { fog: new Color(0x08161c), density: 0.05, grade: this.stage.grade };
@@ -163,6 +176,11 @@ export class Experience {
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       this.pointer.set(e.clientX, e.clientY);
+      this.pointerIn = true;
+      this.hoverDirty = true;
+    });
+    canvas.addEventListener('pointerleave', () => {
+      this.pointerIn = false;
       this.hoverDirty = true;
     });
 
@@ -176,13 +194,13 @@ export class Experience {
   /**
    * Everything happens behind the gate: every chamber is built and drawn once, the project stages
    * too, then real frames run under the gate until the tier and render scale that hold a steady
-   * frame are found. Nothing is built, compiled or reallocated after the button lights up.
+   * frame are found. Nothing is built, compiled or reallocated after the gate opens.
    */
   async load(onProgress: (p: number) => void): Promise<void> {
     this.buildCtx = { quality: this.quality, textures: this.textures, env: this.env, renderer: this.renderer };
     const n = this.chapters.length;
     for (let i = 0; i < n; i++) {
-      await this.buildChapter(i);
+      await this.build(i);
       onProgress(((i + 1) / n) * 0.7);
       await new Promise((r) => window.setTimeout(r, 0));
     }
@@ -350,22 +368,28 @@ export class Experience {
     this.renderer.setRenderTarget(target);
   }
 
-  /** Queue a chamber's build behind whatever is building; a chamber already built is skipped. */
-  private enqueueBuild(i: number): Promise<void> {
-    this.buildChain = this.buildChain.then(async () => {
-      if (this.stopped || i < this.built) return;
-      await this.buildChapter(i);
-    });
-    return this.buildChain.catch((err) => console.warn(`chamber ${this.chapters[i]?.id} failed to build`, err));
+  /**
+   * Build chamber i once. A second ask (a travel asked for while the gate was still building) waits for the same
+   * build instead of building it again: built twice, a chamber's meshes and lights were in the scene twice (audit M29).
+   */
+  private build(i: number): Promise<void> {
+    let p = this.builds.get(i);
+    if (!p) {
+      p = this.buildChain = this.buildChain.then(() => (this.stopped ? undefined : this.buildChapter(i)));
+      this.builds.set(i, p);
+    }
+    return p;
   }
 
-  /** Warp to a chamber from the rail or a station link, building anything on the way first. */
-  /** A warp to chamber k, landing on one item's words if the chat named it. */
+  /**
+   * Warp to chamber k (the rail, a link, the chat), landing on one item's words if one is named. Only once the descent
+   * has started: before that the gate is still building and measuring, and a travel would race both.
+   */
   async travelTo(k: number, slug?: string): Promise<void> {
     const c = this.chapters[k];
-    if (!c || this.stopped) return;
+    if (!c || this.stopped || !this.started) return;
     this.window.close(); // and its onClose brings the descent back: closeProject alone left the window on screen
-    for (let i = this.built; i <= k; i++) await this.enqueueBuild(i);
+    for (let i = 0; i <= k; i++) await this.build(i);
     if (this.stopped) return;
     this.scroll.travel(k, c.texts.find((x) => slug && x.slug === slug)?.t ?? c.texts[0]?.t ?? 0);
   }
@@ -390,6 +414,34 @@ export class Experience {
     this.scroll.enabled = true;
     this.rail.show();
     this.started = true;
+    this.frameBoards();
+  }
+
+  /**
+   * The free place on screen for what a chamber brings up to the camera (the education board): under the header, and
+   * beside the chamber's heading or above it, whichever leaves the larger board. Measured from the page (layout boxes,
+   * no transforms) when the descent starts, on a resize and on arriving in a chamber, never each frame: a guessed place
+   * ran into the rail and the "Book a call" button on a small phone.
+   */
+  private frameBoards(): void {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const bottomOf = (sel: string): number => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return el?.offsetParent ? el.offsetTop + el.offsetHeight : 0;
+    };
+    const top = Math.max(bottomOf('.brand'), bottomOf('#ask'), bottomOf('#rail'), bottomOf('#book')) + 14;
+    const floor = H - 44; // above the scroll hint
+    this.chapters.forEach((c, k) => {
+      if (!(c instanceof Board)) return;
+      const head = this.overlay.heading(k);
+      const above = { left: 16, top, right: W - 16, bottom: (head?.offsetTop ?? floor) - 16 };
+      const beside = { left: head ? head.offsetLeft + head.offsetWidth + 40 : 16, top, right: W - 24, bottom: floor };
+      // The height a board of its shape can have in each.
+      const fits = (f: typeof above): number => Math.min((f.right - f.left) / BOARD_ASPECT, f.bottom - f.top);
+      const f = fits(beside) > fits(above) ? beside : above;
+      c.frame(f.left / W, f.top / H, f.right / W, f.bottom / H);
+    });
   }
 
   /** Stop rendering for good (the written page takes over). */
@@ -408,6 +460,10 @@ export class Experience {
 
   private section(id: string): Item[] {
     return SITE.sections.find((s) => s.id === id)?.items ?? [];
+  }
+
+  private get projects(): Item[] {
+    return this.section('projects');
   }
 
   /**
@@ -457,8 +513,9 @@ export class Experience {
   private pick(x: number, y: number): string | null {
     const gems = this.clickable();
     if (!gems.length) return null;
-    this.raycaster.setFromCamera(new Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1), this.rig.camera);
-    const hit = this.raycaster.intersectObjects(gems, false)[0];
+    this.raycaster.setFromCamera(this.ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1), this.rig.camera);
+    this.hits.length = 0;
+    const hit = this.raycaster.intersectObjects(gems, false, this.hits)[0];
     return hit ? (hit.object.userData.slug as string) : null;
   }
 
@@ -468,36 +525,53 @@ export class Experience {
     if (slug) this.openProject(slug);
   }
 
+  private readonly peek = document.getElementById('peek') as HTMLElement | null;
+
   private updateHover(): void {
     if (!this.hoverDirty || this.window.isOpen) return;
     this.hoverDirty = false;
-    const slug = this.pick(this.pointer.x, this.pointer.y);
+    const slug = this.pointerIn ? this.pick(this.pointer.x, this.pointer.y) : null;
     if (slug !== this.hoverSlug) {
       this.hoverSlug = slug;
       this.renderer.domElement.classList.toggle('is-hover', slug !== null);
+      // A tag beside the pointer over a project's screen: its name and an invitation to open it.
+      const title = slug ? this.projects.find((p) => p.slug === slug)?.title : undefined;
+      if (this.peek) {
+        if (title) this.peek.querySelector('.peek__title')!.textContent = title;
+        this.peek.classList.toggle('is-on', Boolean(title));
+      }
     }
+    if (this.peek && slug) this.peek.style.transform = `translate(${Math.round(this.pointer.x + 18)}px, ${Math.round(this.pointer.y + 18)}px)`;
   }
 
   openProject(slug: string): void {
+    this.peek?.classList.remove('is-on');
     this.openItem('projects', slug);
   }
 
-  /** Raise the window over the stage, with the descent paused underneath. */
+  /**
+   * Raise the window over the stage, with the descent paused underneath: a step under way holds where it is, and the
+   * texts and the rail behind the window are out of reach.
+   */
   private show(item: Item, next: Link | null): void {
     this.stage.open(presetFor(item.slug));
     this.stage.resize(window.innerWidth / window.innerHeight);
     this.window.open(item, next);
     this.scroll.enabled = false;
+    this.scroll.pause();
     this.pipeline.setScene(this.stage.scene, this.stage.camera);
     this.burst = 1;
     this.rail.setCovered(true);
+    this.overlay.setCovered(true);
+    this.hoverSlug = null;
     this.renderer.domElement.classList.remove('is-hover');
+    this.peek?.classList.remove('is-on');
   }
 
   /** Warp to the vault, then open this project's window when the travel has landed. */
   async goToProject(slug: string): Promise<void> {
     const k = this.chapters.findIndex((c) => c.id === 'projects');
-    if (k < 0 || this.window.slug === slug) return; // already showing it: a follow-up question shouldn't flicker
+    if (k < 0 || !this.started || this.window.slug === slug) return; // already showing it: a follow-up question shouldn't flicker
     await this.travelTo(k);
     await new Promise<void>((resolve) => {
       const started = performance.now();
@@ -516,7 +590,10 @@ export class Experience {
     this.stage.close();
     this.pipeline.setScene(this.scene, this.rig.camera);
     this.scroll.enabled = true;
+    this.scroll.resume();
     this.rail.setCovered(false);
+    this.overlay.setCovered(false);
+    this.hoverDirty = true;
     this.burst = 1;
   }
 
@@ -543,6 +620,13 @@ export class Experience {
     if (st.chapter !== this.lastChapter) {
       this.lastChapter = st.chapter;
       this.onChapter?.(this.chapters[st.chapter].id);
+      // Arriving where a board will fly in: its free place is measured again (fonts or the rail may have moved since).
+      if (this.started && this.chapters[st.chapter] instanceof Board) this.frameBoards();
+    }
+    // A step or a travel moves the scene under a still pointer: what is under it (the tag, the cursor) is asked again.
+    if (this.scroll.position !== this.lastPosition) {
+      this.lastPosition = this.scroll.position;
+      this.hoverDirty = true;
     }
     this.updateHover();
     this.world.poseAt(st, this.pose);
@@ -560,7 +644,7 @@ export class Experience {
 
     this.pipeline.render(dt, this.elapsed, Math.max(this.scroll.smear, burstSmear), atm);
     this.overlay.update(st, this.scroll.touched);
-    this.rail.update(st, this.overlay.active);
+    this.rail.update(st);
     this.probeFps();
   };
 
@@ -605,5 +689,6 @@ export class Experience {
     this.rig.resize(w / h);
     this.stage.resize(w / h);
     this.pipeline.resize(w, h);
+    if (this.started) this.frameBoards();
   };
 }

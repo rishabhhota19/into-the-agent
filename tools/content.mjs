@@ -126,11 +126,19 @@ const roles = corePara('Roles he fits:');
 // --- addresses inside the descent -----------------------------------------------------------------
 // Chambers that hold a written-site section, by the section's folder.
 const CHAMBER_OF = { projects: 'projects', publications: 'research', experience: 'experience', blog: 'writing', services: 'services' };
-/** A path on the written site as an address in this descent: a chamber, or an item's window. */
+// Chambers the written site keeps as a part of one page (/experience#skills and the like): the anchor names the chamber.
+const CHAMBERS_IN_PAGES = new Set(['education', 'skills', 'certifications', 'achievements', 'softskills']);
+/**
+ * A path on the written site as an address in this descent: a chamber, or an item's window. One thing is written either
+ * as its own page (/projects/<slug>, /blog/<slug>) or as an anchor on its section's page (/publications#<slug>: the
+ * written site has no page per paper); an anchor that names a chamber (/experience#education) is that chamber.
+ */
 function hrefFor(p) {
-  const [, dir, slug] = p.match(/^\/([^/#?]+)(?:\/([^/#?]+))?/) ?? [];
+  const [, dir, page, anchor] = p.match(/^\/([^/#?]+)(?:\/([^/#?]+))?\/?(?:\?[^#]*)?(?:#(.+))?$/) ?? [];
+  if (anchor && CHAMBERS_IN_PAGES.has(anchor)) return `#go:${anchor}`;
   const id = CHAMBER_OF[dir];
   if (!id) return abs(p);
+  const slug = page ?? anchor;
   if (!slug) return `#go:${id}`;
   return id === 'projects' ? `#project:${slug}` : `#item:${id}/${slug}`;
 }
@@ -139,6 +147,19 @@ const itemHref = (id, slug) => (id === 'projects' ? `#project:${slug}` : `#item:
 const internalLink = (raw) => raw.match(/\]\((\/[^)\s]+)\)/)?.[1] ?? null;
 const slugify = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const skillList = (data) => (Array.isArray(data.skills) ? data.skills.map(String) : []);
+
+/**
+ * An item's address, kept when its title is reworded: the id its line declares, `<!-- id: best-team-award -->` (a
+ * comment, so no reader shows it: this build and the written site's both drop comments), else its title's slug, and the
+ * build says which lines have none (audit L46: a reworded title moved an achievement's address).
+ */
+const unnamed = [];
+function idOf(raw, title, where) {
+  const declared = raw.match(/<!--\s*id:\s*([a-z0-9-]+)\s*-->/i)?.[1];
+  if (declared) return declared.toLowerCase();
+  unnamed.push(`${where}: ${title}`);
+  return slugify(title);
+}
 
 /** Raw bullet lines (continuations joined) under a heading, or of the first list when no heading is given. */
 function rawList(md, heading) {
@@ -188,6 +209,7 @@ const rank = (slug) => (BEST.includes(slug) ? BEST.indexOf(slug) : BEST.length);
 projects.sort((a, b) => rank(a.slug) - rank(b.slug));
 
 const publications = dir('publications').map((e) => ({
+  status: str(e.data.status),
   slug: e.slug,
   title: str(e.data.title),
   kicker: [str(e.data.status), trim(str(e.data.venue), 70)].filter(Boolean).join(' · '),
@@ -309,7 +331,7 @@ const education = rawList(eduMd, 'education').map((raw, i) => {
   const m = rest.match(/^(.*?)\s*\(([^)]*)\)\.?\s*(.*)$/);
   const grade = m ? m[3].replace(/\.$/, '') : '';
   return {
-    slug: slugify(title),
+    slug: idOf(raw, title, 'education.md'),
     title,
     kicker: m ? m[2] : 'education',
     summary: m ? m[1] : rest,
@@ -351,7 +373,7 @@ const achievements = rawList(achMd).map((raw, i, all) => {
   const related = internalLink(raw);
   const href = related ? hrefFor(related) : null;
   const label = href?.startsWith('#project:') ? 'Open the project' : href?.startsWith('#item:research/') ? 'Open the paper' : 'Open';
-  const slug = slugify(title);
+  const slug = idOf(raw, title, 'achievements.md');
   const long = story.length > 230;
   return {
     slug,
@@ -370,10 +392,11 @@ const achievements = rawList(achMd).map((raw, i, all) => {
 });
 
 const softMd = matter(read(path.join(ROOT, 'profile', 'soft-skills.md'))).content;
-const softskills = rawList(softMd).map((raw, i) => {
+const softskills = rawList(softMd).map((raw, i, all) => {
   const [title, proof] = split(raw);
-  return { slug: slugify(title), title, kicker: `soft skill · ${i + 1} of 5`, summary: proof, body: '', tags: [], featured: i === 0 };
+  return { slug: idOf(raw, title, 'soft-skills.md'), title, kicker: `soft skill · ${i + 1} of ${all.length}`, summary: proof, body: '', tags: [], featured: i === 0 };
 });
+if (unnamed.length) console.warn(`content: no <!-- id: … --> on ${unnamed.length} lines, so their addresses follow their titles: ${unnamed.join('; ')}`);
 const softBlocks = blocks(softMd);
 const interestsIdx = softBlocks.findIndex((b) => b.type === 'h' && /interests/i.test(b.text));
 const interests = interestsIdx >= 0 ? softBlocks[interestsIdx + 1]?.text ?? '' : '';
@@ -386,11 +409,9 @@ const contact = [
   { slug: 'email', title: 'Email', kicker: 'fastest', summary: site.email, body: 'For roles, freelance builds, training and collaborations.', tags: [], featured: true, link: { label: site.email, href: `mailto:${site.email}` } },
   { slug: 'linkedin', title: 'LinkedIn', kicker: 'profile', summary: 'Connect and message.', body: '', tags: [], featured: false, link: { label: 'Open LinkedIn', href: site.linkedin } },
   { slug: 'github', title: 'GitHub', kicker: 'code', summary: 'Open-source work and this site.', body: '', tags: [], featured: false, link: { label: 'Open GitHub', href: site.github } },
-  { slug: 'resume', title: 'Résumé', kicker: 'pdf', summary: 'One page, current.', body: roles ? `Roles he fits: ${roles}` : '', tags: [], featured: false, link: { label: 'Download the résumé', href: abs(site.resume) } },
+  { slug: 'resume', title: 'Résumé', kicker: 'pdf', summary: 'His résumé, as a PDF to download.', body: roles ? `Roles he fits: ${roles}` : '', tags: [], featured: false, link: { label: 'Download the résumé', href: abs(site.resume) } },
 ];
 
-const modelsDir = path.join(here, '..', 'public', 'models');
-const hasModel = (name) => fs.existsSync(path.join(modelsDir, `${name}.glb`)) || fs.existsSync(path.join(modelsDir, `${name}.glb.txt`));
 // Project pictures: drop `public/assets/projects/<slug>.(webp|jpg|jpeg|png)` and the vault screen and project window show it.
 // Under assets/: the main site forwards /assets/* to this one, while /projects/* is the main site's own section.
 const projectsDir = path.join(here, '..', 'public', 'assets', 'projects');
@@ -412,6 +433,23 @@ for (const p of projects) {
 
 // Build-only fields stay out of the file.
 const pub = ({ company, start, end, ...it }) => it;
+const paper = ({ status, ...it }) => it;
+
+// The research count, from the papers' own status lines: work still in progress is counted apart from the papers
+// (a study under way is not a paper yet), and nothing is typed here that a status change would leave behind.
+const STATUS_ORDER = ['published', 'submitted', 'under review'];
+const byStatus = {};
+for (const p of publications) byStatus[p.status.toLowerCase()] = (byStatus[p.status.toLowerCase()] ?? 0) + 1;
+const ongoing = byStatus['in progress'] ?? 0;
+const papers = publications.length - ongoing;
+const statuses = Object.entries(byStatus)
+  .filter(([k]) => k !== 'in progress')
+  .sort(([a], [b]) => (STATUS_ORDER.indexOf(a) + 1 || 99) - (STATUS_ORDER.indexOf(b) + 1 || 99))
+  .map(([k, n]) => `${n} ${k}`);
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const researchIntro =
+  `${papers} paper${papers === 1 ? '' : 's'}${statuses.length ? ` (${andList(statuses)})` : ''}` +
+  `${ongoing ? ` and ${ongoing} ${ongoing === 1 ? 'study' : 'studies'} in progress` : ''}: medical imaging, quantum attention, decision support.`;
 
 const out = {
   site: { name: site.name, role: site.role, tagline: site.tagline, location: site.location, email: site.email, linkedin: site.linkedin, github: site.github, resume: abs(site.resume), url: site.url },
@@ -425,11 +463,11 @@ const out = {
     // His order: the site and its agent, the roles in detail, education, the skills (each opening the work that used
     // it), the builds, the papers, certificates, achievements with their stories, how he works, notes, what he sells, reach him.
     { id: 'agent', label: 'This site', path: abs('/'), intro: about.intro, items: agent },
-    { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Three years turning research into systems that ship.', items: experience.map(pub) },
+    { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Nearly 4 years in industry, from a founding team to Sr. AI Researcher.', items: experience.map(pub) },
     { id: 'education', label: 'Education', path: abs('/experience'), intro: 'An engineer by degree; everything after it, by building.', items: education },
     { id: 'skills', label: 'Skills', path: abs('/experience'), intro: `${skillCount} skills in ${technical.length} areas; ${linkedCount} open the work that used them.`, items: skills },
     { id: 'projects', label: 'Projects', path: abs('/projects'), intro: `${projects.length} builds, from a hospital pipeline to the agent on this site.`, items: projects },
-    { id: 'research', label: 'Research', path: abs('/publications'), intro: `${publications.length} papers: medical imaging, quantum attention, decision support.`, items: publications },
+    { id: 'research', label: 'Research', path: abs('/publications'), intro: researchIntro, items: publications.map(paper) },
     { id: 'certifications', label: 'Certificates', path: abs('/experience'), intro: `${certificates.length} certifications, from LLM fine-tuning to the foundations.`, items: certifications },
     { id: 'achievements', label: 'Achievements', path: abs('/experience'), intro: `${achievements.length} things he is proud of, and the stories behind them.`, items: achievements },
     { id: 'softskills', label: 'Soft skills', path: abs('/experience'), intro: `How he works, each with its proof.${interests ? ` Off the clock: ${interests.replace(/\.$/, '')}.` : ''}`, items: softskills },

@@ -43,7 +43,9 @@ const HOLE = 7.3;
  * A content chamber: a long hall of columns with one stop per item, lit from
  * above, entered through a tube in the ceiling and left through a pit in the
  * floor. What stands at each stop is `furnish`: a lit slab here, a wall of
- * cards in the Wall. The entry, the pit, the path and the texts are shared.
+ * cards in the Wall, nothing in the Board (its entries are on the chalkboard).
+ * The entry, the pit and the path are shared; `placeStops` puts the stops and
+ * their words on the path.
  */
 export class Hall extends Chapter {
   readonly id: string;
@@ -86,8 +88,16 @@ export class Hall extends Chapter {
     points.push([new Vector3(0, 1.9, -L + 6), new Vector3(0, 0.6, -L + 0.2)]);
     points.push([new Vector3(0, 2.4, -L + 0.2), new Vector3(0, -30, -L + 0.2)]);
     this.definePath(points);
+    this.placeStops(this.pathFractions(points.length));
+  }
 
-    const fr = this.pathFractions(points.length);
+  /**
+   * The stops and the words at each: the chamber's heading at the door, then one stop per item, on the side its piece
+   * stands. Called from the constructor, so an override may use only what Hall has set by then (`section`).
+   */
+  protected placeStops(fr: number[]): void {
+    const section = this.section;
+    const n = section.items.length;
     this.stations.push(0, ...fr.slice(1, 1 + n));
     this.texts.push({ t: 0, align: 'left', kicker: `chamber · ${section.label.toLowerCase()}`, title: `${section.label}. <em>${section.intro}</em>` });
     section.items.forEach((it, i) => {
@@ -246,8 +256,9 @@ export class Hall extends Chapter {
 
   override update(_dt: number, _t: number, elapsed: number, _camera: PerspectiveCamera): void {
     this.shafts?.update(elapsed);
-    this.frames.forEach((f, i) => {
+    for (let i = 0; i < this.frames.length; i++) {
+      const f = this.frames[i];
       f.mat.emissiveIntensity = f.base * (0.9 + noise1(elapsed * 0.7, i + 40) * 0.1);
-    });
+    }
   }
 }

@@ -72,7 +72,13 @@ export interface SiteContent {
     now: string;
     wins: string[];
     roles: string;
-    hero?: { kicker: string; title: string; body: string };
+    hero?: {
+      kicker: string;
+      title: string;
+      body: string;
+      /** The experience card beside the hero on the first frame. */
+      history?: { kicker: string; title: string; body: string };
+    };
     /** The one-glance work history: role, company, years, newest first. */
     history?: { body: string; roles: { title: string; company: string; years: string }[] };
   };

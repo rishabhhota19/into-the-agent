@@ -8,13 +8,16 @@ export interface Pose {
 
 export const makePose = (): Pose => ({ position: new Vector3(), look: new Vector3() });
 
+/** The lens at rest, in degrees (a scroll widens it a little); what a chamber that frames something for the camera assumes. */
+export const BASE_FOV = 50;
+
 /**
  * Turns a pose from the world into the camera: adds a slow hand-held sway,
  * tips the nose with scroll velocity and widens the lens during a travel.
  */
 export class Rig {
   readonly camera: PerspectiveCamera;
-  baseFov = 50;
+  baseFov = BASE_FOV;
   private readonly tmpLook = new Vector3();
 
   constructor(aspect: number) {

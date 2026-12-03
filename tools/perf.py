@@ -2,9 +2,10 @@
 
     python tools/perf.py <url-or-folder> [WxH]
 
-Prints, for a 6 s sample through the first chamber and plunge and a second through the vault:
-frames, fps, average, p95 and worst frame (ms), frames over 33 and 50 ms, draw calls, and the
-state at the worst frame. A folder is served locally; a URL is opened as is.
+Prints, for 6 s samples (the entry and its plunge, then the projects, the services and the education chambers, then
+idle at a stop): frames, fps, average, p95 and worst frame (ms), frames over 33 and 50 ms, draw calls, and the state at
+the worst frame. A folder is served locally; a URL is opened as is. The gate opens by itself: the sample waits for
+`#gate.is-off`, and finds each chamber by its id (their order comes from the content).
 """
 import functools, http.server, socketserver, sys, threading
 from pathlib import Path
@@ -53,10 +54,9 @@ with sync_playwright() as p:
     import time
     t_nav = time.time()
     pg.goto(target, wait_until="load")
-    pg.wait_for_selector("#gate-btn:not([disabled])", timeout=90000)
-    print(f"gate ready after {time.time() - t_nav:.1f} s;", pg.evaluate("() => { const e = window.__ita; return { tier: e.quality.tier, scale: e['pipeline'].renderScale, fpsUnderGate: +e.fps.toFixed(1), built: e.built }; }"))
+    pg.wait_for_selector("#gate.is-off", state="attached", timeout=90000)
+    print(f"gate open after {time.time() - t_nav:.1f} s;", pg.evaluate("() => { const e = window.__ita; return { tier: e.quality.tier, scale: e['pipeline'].renderScale, fpsUnderGate: +e.fps.toFixed(1), built: e.built }; }"))
     print("gpu:", pg.evaluate("() => { const gl = window.__ita.renderer.getContext(); const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'n/a'; }"))
-    pg.click("#gate-btn")
     pg.wait_for_timeout(5000)
     import os
     if os.environ.get("PERF_JS"):
@@ -65,17 +65,17 @@ with sync_playwright() as p:
         pg.evaluate(f"() => {{ window.__ita.shadowEvery = {int(sys.argv[3])}; }}")
         print("shadowEvery:", sys.argv[3])
     print("size:", pg.evaluate("() => [innerWidth, innerHeight, devicePixelRatio]"), "tier after probe:", pg.evaluate("() => window.__ita.quality.tier"))
-    print("A gantry→plunge→vault, 6 s wheel:", pg.evaluate(SAMPLE, [6, 55]))
+    print("A entry→plunge onward, 6 s of steps:", pg.evaluate(SAMPLE, [6, 55]))
     if os.environ.get("PERF_LONG"):
         pg.evaluate("() => { const e = window.__ita; e.scroll.goTo(0, 0); }"); pg.wait_for_timeout(3000)
-        print("L whole descent, 36 s wheel:", pg.evaluate(SAMPLE, [36, 60]))
-    pg.evaluate("() => { const e = window.__ita; e.scroll.goTo(1, e.chapters[1].stations[2]); }")
-    pg.wait_for_timeout(3500)
-    print("B vault, 6 s wheel:", pg.evaluate(SAMPLE, [6, 45]))
-    pg.evaluate("() => { const e = window.__ita; e.scroll.goTo(5, e.chapters[5].stations[1]); }")
-    pg.wait_for_timeout(3500)
-    print("C dock, 6 s wheel:", pg.evaluate(SAMPLE, [6, 45]))
-    print("D idle at a station, 3 s:", pg.evaluate(SAMPLE, [3, 0]))
+        print("L whole descent, 36 s of steps:", pg.evaluate(SAMPLE, [36, 60]))
+    # A chamber by its id, at one of its stops (its order on the route comes from the content, not from here).
+    GO = "([id, s]) => { const e = window.__ita; const k = e.chapters.findIndex((c) => c.id === id); const c = e.chapters[k]; e.scroll.goTo(k, c.stations[Math.min(s, c.stations.length - 1)]); }"
+    for name, cid, stop in [("B projects", "projects", 2), ("C services", "services", 1), ("E education (the board flies in)", "education", 0)]:
+        pg.evaluate(GO, [cid, stop])
+        pg.wait_for_timeout(3500)
+        print(f"{name}, 6 s of steps:", pg.evaluate(SAMPLE, [6, 45]))
+    print("D idle at a stop, 3 s:", pg.evaluate(SAMPLE, [3, 0]))
     print("console errors:", errors or "none")
     b.close()
 if srv: srv.shutdown()

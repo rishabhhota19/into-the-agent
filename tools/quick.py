@@ -1,4 +1,4 @@
-"""Quick load check: serve a folder, open the gate, descend, report console errors and what got built.
+"""Quick load check: serve a folder, wait for the gate to open by itself, report console errors and what got built.
     python tools/quick.py <folder> <out.png> [viewport WxH]"""
 import functools, http.server, socketserver, sys, threading
 from pathlib import Path
@@ -28,9 +28,9 @@ with sync_playwright() as p:
     pg.on("requestfailed", lambda r: msgs.append(f"failed: {r.url}"))
     pg.on("response", lambda r: msgs.append(f"{r.status}: {r.url.split('/', 3)[-1]}") if r.status >= 400 else None)
     pg.goto(f"http://127.0.0.1:{port}/index.html", wait_until="load")
-    pg.wait_for_selector("#gate-btn:not([disabled])", timeout=90000)
-    print("gate:", pg.evaluate("() => document.getElementById('gate-btn').textContent"))
-    pg.click("#gate-btn"); pg.wait_for_timeout(9000)
+    pg.wait_for_selector("#gate.is-off", state="attached", timeout=90000)
+    print("gate:", pg.evaluate("() => document.getElementById('gate-status').textContent"))
+    pg.wait_for_timeout(9000)
     print(pg.evaluate("() => { const e = window.__ita; let meshes = 0; e.chapters[0].group.traverse(o => { if (o.isMesh) meshes++; }); return { built: e.built, tier: e.quality.tier, fps: +e.fps.toFixed(1), meshes, chapter: e.scroll.state.chapter }; }"))
     pg.screenshot(path=str(OUT))
     b.close()

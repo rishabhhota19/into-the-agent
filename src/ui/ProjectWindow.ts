@@ -127,7 +127,9 @@ export class ProjectWindow {
     window.setTimeout(() => {
       if (!this.current) this.root.hidden = true;
     }, 650);
-    this.lastFocus?.focus?.({ preventScroll: true });
+    // The page behind is inert while a window is open, and only onClose lifts that: focus given back before it went
+    // nowhere, and stayed on the fading close button (audit 3d#3). Lifted first, the opener takes it back.
     this.onClose?.();
+    this.lastFocus?.focus?.({ preventScroll: true });
   }
 }
