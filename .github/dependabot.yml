@@ -1,0 +1,16 @@
+# Version updates as pull requests, never merged by themselves: minor and patch releases grouped in one, each major on
+# its own, to be bumped deliberately after a look at what changed.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
