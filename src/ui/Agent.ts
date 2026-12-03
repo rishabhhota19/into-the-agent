@@ -1,3 +1,5 @@
+import { NARROW } from './breakpoint';
+
 /** The portfolio's origin: only there does the chat exist as a page this one may frame. */
 const SITE = 'https://rishabh-hota.vercel.app';
 
@@ -60,7 +62,7 @@ export class Agent {
 
   /** The chat covers a phone: when it moves the visitor, it gets out of the way so they see where they went. */
   private stepAside(): void {
-    if (window.matchMedia('(max-width: 639px)').matches) this.setOpen(false);
+    if (window.matchMedia(NARROW).matches) this.setOpen(false);
   }
 
   get isOpen(): boolean {

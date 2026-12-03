@@ -121,15 +121,17 @@ export class World {
   update(dt: number, elapsed: number, st: ScrollState, camera: PerspectiveCamera): void {
     let changed = false;
     let moving = false;
-    this.chapters.forEach((c, i) => {
+    const here = !st.plunging && !st.traveling;
+    for (let i = 0; i < this.chapters.length; i++) {
+      const c = this.chapters[i];
       const near = i === st.chapter || i === st.chapter + 1 || (i === st.chapter - 1 && st.t < 0.15);
       if (c.group.visible !== near) changed = true;
       c.group.visible = near;
       if (near) {
-        c.update(dt, i === st.chapter ? st.t : i < st.chapter ? 1 : 0, elapsed, camera);
+        c.update(dt, i === st.chapter ? st.t : i < st.chapter ? 1 : 0, elapsed, camera, here && i === st.chapter);
         if (c.movingShadows) moving = true;
       }
-    });
+    }
     this.visibilityChanged = changed;
     this.movingShadows = moving;
     if (changed) this.balanceLights();
