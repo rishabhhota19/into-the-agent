@@ -659,32 +659,34 @@ body.is-window #stage { cursor: default; }
   .chip { white-space: normal; text-align: left; }
 }
 
-/* The first frame: the hero at the top left under the header, the compact experience card at the bottom right. */
+/* The first frame: the hero at the top left under the header, the compact top projects card at the bottom right. */
 .text--top { top: calc(96px + env(safe-area-inset-top, 0px)); bottom: auto; }
 .text--compact { max-width: min(520px, 42vw); }
 .text--compact .text__title { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.08; letter-spacing: -0.02em; }
-.text--compact .text__body { font-size: clamp(14px, 1.05vw, 16px); margin-top: 12px; }
-.text--compact .text__tags { gap: 5px; margin-top: 12px; }
-.text--compact .text__link { margin-top: 12px; }
-@media (--wide) {
-  @media (max-height: 820px) {
-    .text--compact .text__body { display: none; }
-  }
-}
+.text--compact { text-align: left; }
+.text__sub { margin: 8px 0 0; color: var(--accent); font-size: clamp(14px, 1.15vw, 17px); line-height: 1.35; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+.picks { list-style: none; margin: 14px 0 0; padding: 0; }
+.pick { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
+.pick__title { margin: 0; font-weight: 500; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.2; color: var(--ink); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+.pick__body { grid-column: 1; margin: 0; font-size: 13.5px; line-height: 1.4; color: rgba(240, 246, 247, 0.9); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+.pick .pick__link { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 7px 12px 7px 14px; font-size: 13px; }
+.pick__short { display: none; }
 /* Beside the compact card, the hero stops short of it at every width. */
 @media (--wide) {
   .texts:has(.text--compact.is-on) .text--top.is-on { max-width: min(560px, calc(58vw - 72px)); }
 }
-/* Phones: the hero under the header, the card at the bottom with the years and a way to the roles; the role chips
-   only where the screen is tall enough for them and the hero. */
+/* Phones: the hero under the header, the card at the bottom with each project's name and button; the two lines about
+   each only where the screen is tall enough for them and the hero. */
 @media (--narrow) {
   .text--top { top: calc(160px + env(safe-area-inset-top, 0px)); bottom: auto; }
   .text--compact { max-width: none; }
-  .text--compact .text__kicker { flex-direction: row; }
   .text--compact .text__title { font-size: 22px; }
-  .text--compact .text__body, .text--compact .text__tags { display: none; }
-  .text--compact .text__tags { justify-content: flex-start; gap: 4px; margin-top: 10px; }
-  .text--compact .chip { font-size: 9px; padding: 4px 7px; }
+  .text--compact .text__sub { font-size: 13px; margin-top: 4px; }
+  .picks { margin-top: 8px; }
+  .pick { padding: 5px 0; }
+  .pick__title { font-size: 14px; }
+  .pick__body { display: none; }
+  .pick .pick__link { grid-row: 1; }
   .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 14px; line-height: 1.45; margin-top: 12px; }
 }
 /* A short, wide screen (a phone on its side, 844 × 390): the hero in a smaller size, so its words end above the bottom
@@ -695,23 +697,32 @@ body.is-window #stage { cursor: default; }
     .text--top .text__kicker { margin-bottom: 8px; }
     .text--top .text__title { font-size: clamp(22px, 3.2vw, 30px); }
     .text--top .text__body { font-size: 13px; line-height: 1.4; margin-top: 8px; }
-    .text--compact .text__tags { display: none; }
+    .pick { padding: 4px 0; }
+    .pick__body { display: none; }
+    .pick .pick__link { grid-row: 1; }
     .text--left, .text--right { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
     .text__title { font-size: clamp(22px, 3.4vw, 34px); }
     .text__icon { display: none; }
   }
 }
-@media (--narrow) and (min-height: 900px) {
-  .text--compact .text__tags { display: flex; }
-  .text--compact .text__link { display: none; }
-}
-@media (--narrow) and (max-height: 720px) {
-  .text--compact .text__link, .text--compact .text__kicker { display: none; }
+/* A phone without room for a row each (an iPhone with its browser bars, 375 × 667): one row of buttons, each named after
+   its project, and the hero the full width. */
+@media (--narrow) and (max-height: 800px) {
+  .text--top { max-width: none; }
+  .text--compact .text__title { font-size: 20px; }
+  .text--compact .text__sub { font-size: 12px; margin-top: 2px; }
+  .picks { display: flex; gap: 6px; }
+  .pick { display: block; padding: 0; border: 0; }
+  .pick__title, .pick__label, .pick .text__arrow { display: none; }
+  .pick__short { display: inline; }
+  .pick .pick__link { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 }
 /* A small phone (320 × 568): the hero the full width and a size smaller, the years card and the hint lower, so the
    hero's words end above the card. */
 @media (--narrow) and (max-height: 600px) {
-  .text--top { max-width: none; }
+  .text--compact .text__sub { display: none; }
+  .picks { gap: 4px; }
+  .pick .pick__link { padding: 8px; font-size: 11px; }
   .text--top .text__kicker { margin-bottom: 6px; }
   .text--top .text__title { font-size: 24px; }
   .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 13px; line-height: 1.36; margin-top: 8px; }

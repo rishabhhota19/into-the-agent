@@ -13,7 +13,7 @@ repo: https://github.com/rishabhhota19/portfolio — `CLAUDE.md`, `docs/handoff/
   (any `tier`) to the URL in tests to skip the speed gate.
 - The gate has no button: it measures (a warm pass, one sweep, a predicted rung) and opens by itself; a test waits for
   `#gate.is-off`. Measured 20 Nov 2026 on an M1 Pro: the descent begins ~6 s after navigation on the live site.
-- Chambers: `src/world/chapters/` (Gantry = entry with the hero, the work history and the best work; Well = experience,
+- Chambers: `src/world/chapters/` (Gantry = entry with the hero, the top projects and the best work; Well = experience,
   Board = education, Vault = projects, Sight = research, Archive = writing, Dock = services, Timefold = contact). The
   Board has no cards: a chalkboard flies in at its door with his education written on it in chalk (one canvas, drawn
   once from the content), in the free place on screen that Experience measures from the page. Any other section is a

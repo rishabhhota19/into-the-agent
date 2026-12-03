@@ -86,12 +86,22 @@ export class Overlay {
         const head =
           (txt.kicker ? `<p class="text__kicker mono">${esc(txt.kicker)}</p>` : '') +
           iconFor(txt.slug) +
-          `<h2 class="text__title">${title}</h2>`;
+          `<h2 class="text__title">${title}</h2>` +
+          (txt.sub ? `<p class="text__sub">${esc(txt.sub)}</p>` : '');
+        const picks = txt.picks?.length
+          ? `<ul class="picks">${txt.picks
+              .map(
+                (p) =>
+                  `<li class="pick"><h3 class="pick__title">${esc(p.title)}</h3><p class="pick__body">${esc(p.body)}</p>` +
+                  `<a class="text__link pick__link" href="${esc(p.link.href)}" aria-label="${esc(`${p.link.label}: ${p.title}`)}"><span class="pick__label">${esc(p.link.label)}</span><span class="pick__short">${esc(p.short)}</span> <span class="text__arrow" aria-hidden="true">→</span></a></li>`,
+              )
+              .join('')}</ul>`
+          : '';
         // What the scene writes at this stop (the chalkboard's lines), for screen readers: the picture cannot be read out.
         const drawn = txt.drawn?.length ? `<ul class="sr-only">${txt.drawn.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
         el.innerHTML = cards
           ? `<div class="trio__head">${head}</div>${cards}`
-          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + tags + link + drawn;
+          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + picks + tags + link + drawn;
         this.texts.appendChild(el);
         this.nodes.push({ chapter: k, t: txt.t, half, el, on: false });
       }

@@ -32,10 +32,19 @@
       "kicker": "Sr. AI Researcher · Simplilearn · Bengaluru",
       "title": "I turn new AI research into <em>systems that ship.</em>",
       "body": "Founding AI Engineer at OsteosConnect: led a knee X-ray pipeline that grades osteoarthritis at 98% accuracy and AUC, tested in a randomised controlled trial at SRM Medical College, Trichy, and in production at Fortis Hospital. Now Sr. AI Researcher at Simplilearn. Built the Product Launch System, in use as an internal tool; LCSNet is published in Elsevier. Open to AI, GenAI/LLM, agentic and forward-deployed engineering roles — full-time or freelance.",
-      "history": {
-        "kicker": "experience",
-        "title": "Nearly 4 years in industry. <em>6 years of AI research.</em>",
-        "body": "Industry: OsteosConnect's founding team, then Simplilearn. Research: published with Elsevier, Springer and IEEE; COVID-19 work submitted to Inderscience."
+      "top": {
+        "title": "Top projects from <em>Rishabh</em>",
+        "sub": "Nearly 4 years in industry. 6 years of AI research.",
+        "about": {
+          "product-launch-system": "One AI system takes a programme sheet to print-ready, editable artwork. Three teams, 88 tested versions.",
+          "oa-classification": "A knee X-ray becomes a doctor's report in under 2 minutes, at 98% accuracy. In production at Fortis Hospital.",
+          "portfolio-agent": "Dumbledore, the AI agent on this site, answers recruiters from 25 free models behind one gateway, for ₹0 a month."
+        },
+        "short": {
+          "product-launch-system": "Launch System",
+          "oa-classification": "Knee X-ray AI",
+          "portfolio-agent": "Dumbledore"
+        }
       }
     },
     "history": {

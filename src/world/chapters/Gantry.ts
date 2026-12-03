@@ -78,22 +78,21 @@ export class Gantry extends Chapter {
         title: home.hero?.title ?? (rest ? `${lead} <em>${rest}</em>` : lead),
         body: home.hero?.body ?? home.now,
       },
-      // Beside it on the same first frame, in the lower right corner: the years and every role, newest first (the roles
-      // in detail are the next chamber but one). Its words are this site's own (hero.json), the roles come from the content.
-      ...(home.history
-        ? [
-            {
-              t: 0,
-              align: 'right' as const,
-              compact: true,
-              kicker: `${home.hero?.history?.kicker ?? 'experience'} · ${home.history.roles.length} roles`,
-              title: home.hero?.history?.title ?? 'Where he has <em>worked.</em>',
-              body: home.hero?.history?.body ?? home.history.body,
-              tags: home.history.roles.map((r) => `${r.title} · ${r.company} · ${r.years}`),
-              link: { label: 'The roles in detail', href: '#go:experience' },
-            },
-          ]
-        : []),
+      // Beside it on the same first frame, in the lower right corner: the top projects, each with two lines and a button
+      // that opens it. The heading and the two lines are this site's own (hero.json), the names come from the content.
+      {
+        t: 0,
+        align: 'right',
+        compact: true,
+        title: home.hero?.top?.title ?? 'Top projects from <em>Rishabh</em>',
+        sub: home.hero?.top?.sub,
+        picks: best.map((p) => ({
+          title: p.title,
+          short: home.hero?.top?.short[p.slug] ?? p.title,
+          body: home.hero?.top?.about[p.slug] ?? p.summary,
+          link: { label: 'Open', href: `#project:${p.slug}` },
+        })),
+      },
       // The best work, straight away and all at once: the first three projects in the site's best-first order, side by
       // side on one stop, each opening its window.
       {

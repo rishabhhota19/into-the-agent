@@ -20,11 +20,15 @@ export interface StationText {
   align: 'left' | 'right' | 'center';
   /** Stands in the upper corner instead of the lower: one of two cards on the same stop. */
   top?: boolean;
-  /** A smaller card (the first frame's experience card), so two fit on one stop. */
+  /** A smaller card (the first frame's top projects card), so two fit on one stop. */
   compact?: boolean;
   kicker?: string;
   /** May contain <em> for a dimmed run. */
   title: string;
+  /** A sub-heading under the title. */
+  sub?: string;
+  /** A short list inside the card: a name, two lines about it and a small button each (on a small phone only the button, named `short`). */
+  picks?: { title: string; short: string; body: string; link: Link }[];
   body?: string;
   /** Chips under the body: words, or things to open. */
   tags?: (Chip | string)[];
