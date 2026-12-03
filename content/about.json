@@ -5,8 +5,8 @@
       "slug": "into-the-agent",
       "title": "Into the Agent",
       "kicker": "this site",
-      "summary": "A descent through his work, drawn in code: a chamber for each part of it under one scroll, built with three.js and TypeScript, every chamber read from the same Markdown the written site and the agent use.",
-      "body": "Nothing here is typed twice. The chambers are generated from the portfolio's content files, so a new project, paper or role appears here on the next build. It measures itself before the gate opens and picks the render setting that holds a steady frame on your machine; a machine that cannot hold one is sent to the written site.",
+      "summary": "A descent through his work, drawn in code: a chamber for each part of it under one scroll, built with three.js and TypeScript, the chambers read from the same Markdown the written site and the agent use.",
+      "body": "The chambers are generated from the portfolio's content files, so a new project, paper or role appears here on the next build; only the opening and the services stations are written for this site. It measures itself before the gate opens and picks the render setting that holds a steady frame on your machine; a machine that cannot hold one is sent to the written site.",
       "tags": ["three.js", "TypeScript", "Vite", "WebGL"],
       "link": { "label": "The written site", "href": "https://rishabh-hota.vercel.app/" }
     },
