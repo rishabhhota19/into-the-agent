@@ -273,9 +273,6 @@ const services = (fs.existsSync(servicesDir) ? dirAt(servicesDir) : []).map((e) 
 const dock = JSON.parse(read(path.join(LOCAL, 'dock.json')));
 // The entry chamber's hero: this site's own words (what he has done, what he is open to), beside the dock's.
 const hero = JSON.parse(read(path.join(LOCAL, 'hero.json')));
-// The chamber about this site and Dumbledore: this site's own words too.
-const about = JSON.parse(read(path.join(LOCAL, 'about.json')));
-const agent = about.items.map((it, i) => ({ ...it, body: str(it.body), tags: it.tags ?? [], featured: i < 2 }));
 
 // --- skills: the groups in skills.md, each skill joined to the work that lists it ------------------
 // A skill's address is its slug; a project, paper or role that names the skill in its `skills:` list is a use.
@@ -460,13 +457,12 @@ const out = {
   // Every skill by slug, with the work that lists it: the skill window.
   skills: uses,
   sections: [
-    // His order: the site and its agent, the roles in detail, education, the skills (each opening the work that used
-    // it), the builds, the papers, certificates, achievements with their stories, how he works, notes, what he sells, reach him.
-    { id: 'agent', label: 'This site', path: abs('/'), intro: about.intro, items: agent },
+    // His order (4 Dec 2026): the builds, the roles in detail, education, the skills (each opening the work that used
+    // it), the papers, certificates, achievements with their stories, how he works, notes, what he sells, reach him.
+    { id: 'projects', label: 'Projects', path: abs('/projects'), intro: `${projects.length} builds, from a hospital pipeline to the agent on this site.`, items: projects },
     { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Nearly 4 years in industry, from a founding team to Sr. AI Researcher.', items: experience.map(pub) },
     { id: 'education', label: 'Education', path: abs('/experience'), intro: 'An engineer by degree; everything after it, by building.', items: education },
     { id: 'skills', label: 'Skills', path: abs('/experience'), intro: `${skillCount} skills in ${technical.length} areas; ${linkedCount} open the work that used them.`, items: skills },
-    { id: 'projects', label: 'Projects', path: abs('/projects'), intro: `${projects.length} builds, from a hospital pipeline to the agent on this site.`, items: projects },
     { id: 'research', label: 'Research', path: abs('/publications'), intro: researchIntro, items: publications.map(paper) },
     { id: 'certifications', label: 'Certificates', path: abs('/experience'), intro: `${certificates.length} certifications, from LLM fine-tuning to the foundations.`, items: certifications },
     { id: 'achievements', label: 'Achievements', path: abs('/experience'), intro: `${achievements.length} things he is proud of, and the stories behind them.`, items: achievements },

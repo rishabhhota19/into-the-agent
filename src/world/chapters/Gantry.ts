@@ -116,7 +116,7 @@ export class Gantry extends Chapter {
         kicker: 'before you go down',
         title: `${sections.length} chambers <em>below.</em>`,
         body:
-          'Each holds one part of his work: experience, education, skills, projects, research and more. One swipe takes you one step down; ' +
+          'Each holds one part of his work: projects, experience, education, skills, research and more. One swipe takes you one step down; ' +
           'the row at the top jumps straight to any chamber. Prefer to read? The written portfolio is one click away.',
         link: { label: 'The written portfolio', href: site.url },
       },

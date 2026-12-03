@@ -17,9 +17,9 @@ repo: https://github.com/rishabhhota19/portfolio — `CLAUDE.md`, `docs/handoff/
   Board = education, Vault = projects, Sight = research, Archive = writing, Dock = services, Timefold = contact). The
   Board has no cards: a chalkboard flies in at its door with his education written on it in chalk (one canvas, drawn
   once from the content), in the free place on screen that Experience measures from the page. Any other section is a
-  `Hall` (one lit slab per item: this site + Dumbledore, achievements, soft skills) or a `Wall` (cards on a wall:
+  `Hall` (one lit slab per item: achievements, soft skills) or a `Wall` (cards on a wall:
   skills, certificates). Order comes from `tools/content.mjs` `sections`; this site's own words are in `content/`
-  (hero.json, about.json, dock.json).
+  (hero.json, dock.json).
 - Moving: the descent always rests on a stop. One swipe, wheel push, key or touch swipe is one step, a glide to the next
   stop; a rail click or a link is a travel through everything between (`src/scroll/VirtualScroll.ts`). Slow wheel
   notches add up (the push fades, it is not reset at a pause); a window pauses the glide; under reduced motion steps

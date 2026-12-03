@@ -37,7 +37,6 @@ const WARM_SECONDS_PER_CHAMBER = 0.05;
 
 /** One look per chamber; the plunge cross-fades between them. */
 const PALETTES: Record<string, HallPalette> = {
-  agent: { fog: 0x0a1f2a, accent: 0x7fd3e0, shadow: 0x0a2a33, highlight: 0xf2e6d2 },
   experience: { fog: 0x1c1410, accent: 0xffb86b, shadow: 0x2a1a0c, highlight: 0xffe7c2 },
   education: { fog: 0x141a12, accent: 0xb7d98b, shadow: 0x1a2412, highlight: 0xf0f4d8 },
   skills: { fog: 0x0e1a2b, accent: 0x8fb8ff, shadow: 0x0c1a30, highlight: 0xe6ecff },

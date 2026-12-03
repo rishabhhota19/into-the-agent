@@ -1239,882 +1239,6 @@
   },
   "sections": [
     {
-      "id": "agent",
-      "label": "This site",
-      "path": "https://rishabh-hota.vercel.app/",
-      "intro": "What you are inside, and the agent that answers for him.",
-      "items": [
-        {
-          "slug": "into-the-agent",
-          "title": "Into the Agent",
-          "kicker": "this site",
-          "summary": "A descent through his work, drawn in code: a chamber for each part of it under one scroll, built with three.js and TypeScript, the chambers read from the same Markdown the written site and the agent use.",
-          "body": "The chambers are generated from the portfolio's content files, so a new project, paper or role appears here on the next build; only the opening and the services stations are written for this site. It measures itself before the gate opens and picks the render setting that holds a steady frame on your machine; a machine that cannot hold one is sent to the written site.",
-          "tags": [
-            "three.js",
-            "TypeScript",
-            "Vite",
-            "WebGL"
-          ],
-          "link": {
-            "label": "The written site",
-            "href": "https://rishabh-hota.vercel.app/"
-          },
-          "featured": true
-        },
-        {
-          "slug": "dumbledore",
-          "title": "Dumbledore",
-          "kicker": "his AI agent",
-          "summary": "The agent that answers questions about him on both sites: one model with tools that searches his site and opens its pages, up to three rounds a turn, then a second model that checks the answer against what it read, behind a refusal pipeline measured by CI on every push; all on a ₹0/month stack of free models.",
-          "body": "Ask it about a project, a paper or a number and it reads the same content these chambers are built from, then a second model checks the answer against the passages it came from. It can take you to a page: say \"open the LCSNet paper\" and you are there.",
-          "tags": [
-            "LangGraph",
-            "RAG",
-            "ONNX",
-            "FastAPI",
-            "Python"
-          ],
-          "link": {
-            "label": "How it is built",
-            "href": "#project:portfolio-agent"
-          },
-          "featured": true
-        },
-        {
-          "slug": "ask",
-          "title": "Ask it anything about him.",
-          "kicker": "try it",
-          "summary": "Where he has worked, what the knee X-ray pipeline does, which paper came first, what he would bring to your team. It answers from his record and says so when something is not in it.",
-          "body": "",
-          "tags": [],
-          "link": {
-            "label": "Ask Dumbledore",
-            "href": "#ask"
-          },
-          "featured": false
-        }
-      ]
-    },
-    {
-      "id": "experience",
-      "label": "Experience",
-      "path": "https://rishabh-hota.vercel.app/experience",
-      "intro": "Nearly 4 years in industry, from a founding team to Sr. AI Researcher.",
-      "items": [
-        {
-          "slug": "01-simplilearn-sr-ai-researcher",
-          "title": "Sr. AI Researcher",
-          "kicker": "Simplilearn · Mar 2026 – Present",
-          "summary": "Rishabh's current role. He leads hands-on research into new AI technology and turns it into automation for the business.",
-          "body": "Automating complex, multi-step business workflows with AI agents. Agentic orchestration: designing how multiple agents, tools and human reviewers work together.",
-          "tags": [
-            "On-site, Bengaluru, Karnataka"
-          ],
-          "featured": true,
-          "link": {
-            "label": "The role in detail",
-            "href": "#item:experience/01-simplilearn-sr-ai-researcher"
-          },
-          "related": {
-            "label": "The written timeline",
-            "href": "https://rishabh-hota.vercel.app/experience"
-          },
-          "blocks": [
-            {
-              "type": "p",
-              "text": "Rishabh's current role. He leads hands-on research into new AI technology and turns it into automation for the business."
-            },
-            {
-              "type": "list",
-              "items": [
-                "Built the Product Launch System: AI automation with a human in the loop that connects the product, content and design teams in one tool, from programme sheet to editable Illustrator artwork; in use as an internal tool.",
-                "Automating complex, multi-step business workflows with AI agents.",
-                "Agentic orchestration: designing how multiple agents, tools and human reviewers work together.",
-                "Open-source work.",
-                "Hands-on research on new technology as it emerges, turned into working prototypes."
-              ]
-            }
-          ],
-          "skills": [
-            {
-              "label": "agentic AI and harness engineering",
-              "href": "#skill:agentic-ai-and-harness-engineering"
-            },
-            {
-              "label": "AI and agentic AI orchestration",
-              "href": "#skill:ai-and-agentic-ai-orchestration"
-            },
-            {
-              "label": "automation engineering",
-              "href": "#skill:automation-engineering"
-            },
-            {
-              "label": "open source",
-              "href": "#skill:open-source"
-            },
-            {
-              "label": "system design",
-              "href": "#skill:system-design"
-            },
-            {
-              "label": "Claude Code",
-              "href": "#skill:claude-code"
-            }
-          ]
-        },
-        {
-          "slug": "02-simplilearn-ai-researcher",
-          "title": "AI Researcher",
-          "kicker": "Simplilearn · Mar 2025 – Mar 2026",
-          "summary": "Tracked and dissected emerging AI breakthroughs (MCP, agentic AI, LLMs, Gemini) and turned them into hands-on prototypes.",
-          "body": "Built, validated and documented research demos; curated a code-backed learning hub. Designed bite-sized, code-driven learning modules and influenced the roadmap for next-generation AI features.",
-          "tags": [
-            "On-site, Bengaluru, Karnataka"
-          ],
-          "featured": false,
-          "link": {
-            "label": "The role in detail",
-            "href": "#item:experience/02-simplilearn-ai-researcher"
-          },
-          "related": {
-            "label": "The written timeline",
-            "href": "https://rishabh-hota.vercel.app/experience"
-          },
-          "blocks": [
-            {
-              "type": "list",
-              "items": [
-                "Tracked and dissected emerging AI breakthroughs (MCP, agentic AI, LLMs, Gemini) and turned them into hands-on prototypes.",
-                "Built, validated and documented research demos; curated a code-backed learning hub.",
-                "Designed bite-sized, code-driven learning modules and influenced the roadmap for next-generation AI features.",
-                "Built scalable GenAI applications around the research.",
-                "Projects in this role include the Collaterals Agent (Best Team Award), TurboTrade (Zerodha MCP copilot), a scalable sales-training chatbot, and Gemma 3n on-device research."
-              ]
-            }
-          ],
-          "skills": [
-            {
-              "label": "Model Context Protocol (MCP)",
-              "href": "#skill:model-context-protocol-mcp"
-            },
-            {
-              "label": "Generative AI",
-              "href": "#skill:generative-ai"
-            },
-            {
-              "label": "GenAI applications",
-              "href": "#skill:genai-applications"
-            },
-            {
-              "label": "Google Gemini APIs",
-              "href": "#skill:google-gemini-apis"
-            },
-            {
-              "label": "research publication",
-              "href": "#skill:research-publication"
-            },
-            {
-              "label": "chatbot design",
-              "href": "#skill:chatbot-design"
-            }
-          ]
-        },
-        {
-          "slug": "03-osteosconnect-ai-engineer",
-          "title": "Founding AI Engineer",
-          "kicker": "OsteosConnect Inc · Feb 2024 – Mar 2025",
-          "summary": "On OsteosConnect's founding team, led clinicians and engineers from the MVP to production at Fortis Hospital: an osteoarthritis pipeline that grades a knee X-ray at 98% accuracy and AUC…",
-          "body": "Tested in a randomised controlled trial of OA patients at SRM Medical College, Trichy (supervised by Dr. Mahesh Magadum); deployed and scaled in production at Fortis Hospital, Nagarbhavi, Bengaluru. More than 90%…",
-          "tags": [
-            "Remote, California"
-          ],
-          "featured": false,
-          "link": {
-            "label": "The role in detail",
-            "href": "#item:experience/03-osteosconnect-ai-engineer"
-          },
-          "related": {
-            "label": "The written timeline",
-            "href": "https://rishabh-hota.vercel.app/experience"
-          },
-          "blocks": [
-            {
-              "type": "list",
-              "items": [
-                "On OsteosConnect's founding team, led clinicians and engineers from the MVP to production at Fortis Hospital: an osteoarthritis pipeline that grades a knee X-ray at 98% accuracy and AUC (Kellgren–Lawrence) and turns it into a doctor's report in under two minutes, with custom segmentation of osteophytes, sclerosis and joint space to double-check the grade, and measured findings (TensorFlow; AWS EC2 H100 cluster, Lambda, API Gateway).",
-                "Tested in a randomised controlled trial of OA patients at SRM Medical College, Trichy (supervised by Dr. Mahesh Magadum); deployed and scaled in production at Fortis Hospital, Nagarbhavi, Bengaluru. More than 90% concordance with radiologists; surpassed competitor RBKnee.",
-                "Implemented a continuous feedback loop that retrains the model on doctor-validated ground truth."
-              ]
-            }
-          ],
-          "skills": [
-            {
-              "label": "computer vision",
-              "href": "#skill:computer-vision"
-            },
-            {
-              "label": "deep learning",
-              "href": "#skill:deep-learning"
-            },
-            {
-              "label": "classification",
-              "href": "#skill:classification"
-            },
-            {
-              "label": "AWS (S3, Lambda, SageMaker, EC2, Bedrock)",
-              "href": "#skill:aws-s3-lambda-sagemaker-ec2-bedrock"
-            },
-            {
-              "label": "healthcare automation",
-              "href": "#skill:healthcare-automation"
-            },
-            {
-              "label": "TensorFlow",
-              "href": "#skill:tensorflow"
-            },
-            {
-              "label": "X-ray annotation",
-              "href": "#skill:x-ray-annotation"
-            }
-          ]
-        },
-        {
-          "slug": "04-osteosconnect-intern",
-          "title": "AI/ML Intern",
-          "kicker": "OsteosConnect Inc · Jul 2023 – Jan 2024",
-          "summary": "Hypothesized and prototyped ML approaches for automated osteoarthritis grading.",
-          "body": "Ran exploratory data analysis on DICOM imagery and set up baseline classifiers (logistic regression, random forest).",
-          "tags": [
-            "Remote, California"
-          ],
-          "featured": false,
-          "link": {
-            "label": "The role in detail",
-            "href": "#item:experience/04-osteosconnect-intern"
-          },
-          "related": {
-            "label": "The written timeline",
-            "href": "https://rishabh-hota.vercel.app/experience"
-          },
-          "blocks": [
-            {
-              "type": "list",
-              "items": [
-                "Hypothesized and prototyped ML approaches for automated osteoarthritis grading.",
-                "Ran exploratory data analysis on DICOM imagery and set up baseline classifiers (logistic regression, random forest)."
-              ]
-            }
-          ],
-          "skills": [
-            {
-              "label": "EDA",
-              "href": "#skill:eda"
-            },
-            {
-              "label": "DICOM processing",
-              "href": "#skill:dicom-processing"
-            },
-            {
-              "label": "PyDICOM",
-              "href": "#skill:pydicom"
-            },
-            {
-              "label": "machine learning",
-              "href": "#skill:machine-learning"
-            },
-            {
-              "label": "scikit-learn",
-              "href": "#skill:scikit-learn"
-            },
-            {
-              "label": "Pandas",
-              "href": "#skill:pandas"
-            },
-            {
-              "label": "NumPy",
-              "href": "#skill:numpy"
-            }
-          ]
-        },
-        {
-          "slug": "05-smartknower-intern",
-          "title": "Data Science & ML Intern",
-          "kicker": "Smartknower Pvt Ltd · Nov 2020 – Jan 2021",
-          "summary": "Built a full ETL pipeline, feature engineering and predictive models.",
-          "body": "Developed Power BI dashboards for sales forecasting and presented actionable insights.",
-          "tags": [
-            "Bangalore"
-          ],
-          "featured": false,
-          "link": {
-            "label": "The role in detail",
-            "href": "#item:experience/05-smartknower-intern"
-          },
-          "related": {
-            "label": "The written timeline",
-            "href": "https://rishabh-hota.vercel.app/experience"
-          },
-          "blocks": [
-            {
-              "type": "list",
-              "items": [
-                "Built a full ETL pipeline, feature engineering and predictive models.",
-                "Developed Power BI dashboards for sales forecasting and presented actionable insights."
-              ]
-            }
-          ],
-          "skills": [
-            {
-              "label": "ETL",
-              "href": "#skill:etl"
-            },
-            {
-              "label": "Power BI",
-              "href": "#skill:power-bi"
-            },
-            {
-              "label": "predictive modeling",
-              "href": "#skill:predictive-modeling"
-            },
-            {
-              "label": "data science",
-              "href": "#skill:data-science"
-            },
-            {
-              "label": "Pandas",
-              "href": "#skill:pandas"
-            },
-            {
-              "label": "NumPy",
-              "href": "#skill:numpy"
-            },
-            {
-              "label": "EDA",
-              "href": "#skill:eda"
-            },
-            {
-              "label": "scikit-learn",
-              "href": "#skill:scikit-learn"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "education",
-      "label": "Education",
-      "path": "https://rishabh-hota.vercel.app/experience",
-      "intro": "An engineer by degree; everything after it, by building.",
-      "items": [
-        {
-          "slug": "be-ece",
-          "title": "B.E., Electronics & Communication",
-          "kicker": "Aug 2019 – Aug 2023",
-          "summary": "B.M.S. College of Engineering, Bangalore",
-          "body": "",
-          "tags": [
-            "GPA 7.65/10"
-          ],
-          "featured": true,
-          "link": {
-            "label": "The written timeline",
-            "href": "https://rishabh-hota.vercel.app/experience"
-          }
-        },
-        {
-          "slug": "intermediate",
-          "title": "Intermediate (PCM)",
-          "kicker": "2017–2018",
-          "summary": "Shiv Jyoti Convent School, Kota",
-          "body": "",
-          "tags": [
-            "80%"
-          ],
-          "featured": false
-        },
-        {
-          "slug": "matriculation",
-          "title": "Matriculation",
-          "kicker": "2015–2016",
-          "summary": "Sri Chaitanya Techno School, Vizag",
-          "body": "",
-          "tags": [
-            "CGPA 10"
-          ],
-          "featured": false
-        }
-      ]
-    },
-    {
-      "id": "skills",
-      "label": "Skills",
-      "path": "https://rishabh-hota.vercel.app/experience",
-      "intro": "86 skills in 8 areas; 57 open the work that used them.",
-      "items": [
-        {
-          "slug": "key-skills",
-          "title": "Key skills",
-          "kicker": "skills · 1 of 8",
-          "summary": "23 skills; 19 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "Forward Deployed Engineering"
-            },
-            {
-              "label": "system design",
-              "href": "#skill:system-design",
-              "n": 3
-            },
-            {
-              "label": "open source",
-              "href": "#skill:open-source",
-              "n": 2
-            },
-            {
-              "label": "Azure AI Foundry"
-            },
-            {
-              "label": "AWS Bedrock"
-            },
-            {
-              "label": "agent and LLM evaluation",
-              "href": "#skill:agent-and-llm-evaluation",
-              "n": 2
-            },
-            {
-              "label": "agent and LLM guardrailing and deployment",
-              "href": "#skill:agent-and-llm-guardrailing-and-deployment",
-              "n": 3
-            },
-            {
-              "label": "token optimization",
-              "href": "#skill:token-optimization",
-              "n": 1
-            },
-            {
-              "label": "agentic AI and harness engineering",
-              "href": "#skill:agentic-ai-and-harness-engineering",
-              "n": 4
-            },
-            {
-              "label": "loop engineering",
-              "href": "#skill:loop-engineering",
-              "n": 1
-            },
-            {
-              "label": "automation engineering",
-              "href": "#skill:automation-engineering",
-              "n": 3
-            },
-            {
-              "label": "chatbot design",
-              "href": "#skill:chatbot-design",
-              "n": 4
-            },
-            {
-              "label": "AI and agentic AI orchestration",
-              "href": "#skill:ai-and-agentic-ai-orchestration",
-              "n": 3
-            },
-            {
-              "label": "LLM architecture and fine-tuning"
-            },
-            {
-              "label": "RAG in production",
-              "href": "#skill:rag-in-production",
-              "n": 1
-            },
-            {
-              "label": "Model Context Protocol (MCP)",
-              "href": "#skill:model-context-protocol-mcp",
-              "n": 2
-            },
-            {
-              "label": "healthcare automation",
-              "href": "#skill:healthcare-automation",
-              "n": 4
-            },
-            {
-              "label": "research publication",
-              "href": "#skill:research-publication",
-              "n": 9
-            },
-            {
-              "label": "Claude Code",
-              "href": "#skill:claude-code",
-              "n": 3
-            },
-            {
-              "label": "Claude Science and Claude Skills",
-              "href": "#skill:claude-science-and-claude-skills",
-              "n": 2
-            },
-            {
-              "label": "speech generation",
-              "href": "#skill:speech-generation",
-              "n": 1
-            },
-            {
-              "label": "classification",
-              "href": "#skill:classification",
-              "n": 4
-            },
-            {
-              "label": "GenAI applications",
-              "href": "#skill:genai-applications",
-              "n": 9
-            }
-          ],
-          "featured": true
-        },
-        {
-          "slug": "ai-and-ml",
-          "title": "AI and ML",
-          "kicker": "skills · 2 of 8",
-          "summary": "15 skills; 14 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "Generative AI",
-              "href": "#skill:generative-ai",
-              "n": 9
-            },
-            {
-              "label": "agentic AI and agentic RAG"
-            },
-            {
-              "label": "multi-agent systems",
-              "href": "#skill:multi-agent-systems",
-              "n": 1
-            },
-            {
-              "label": "retrieval-augmented generation (RAG and Graph RAG)",
-              "href": "#skill:retrieval-augmented-generation-rag-and-graph-rag",
-              "n": 5
-            },
-            {
-              "label": "MCP",
-              "href": "#skill:mcp",
-              "n": 1
-            },
-            {
-              "label": "chatbots",
-              "href": "#skill:chatbots",
-              "n": 4
-            },
-            {
-              "label": "vector databases (Redis, FAISS and others)",
-              "href": "#skill:vector-databases-redis-faiss-and-others",
-              "n": 2
-            },
-            {
-              "label": "machine learning",
-              "href": "#skill:machine-learning",
-              "n": 7
-            },
-            {
-              "label": "deep learning",
-              "href": "#skill:deep-learning",
-              "n": 10
-            },
-            {
-              "label": "computer vision",
-              "href": "#skill:computer-vision",
-              "n": 6
-            },
-            {
-              "label": "CNNs",
-              "href": "#skill:cnns",
-              "n": 4
-            },
-            {
-              "label": "NLP",
-              "href": "#skill:nlp",
-              "n": 2
-            },
-            {
-              "label": "transformers",
-              "href": "#skill:transformers",
-              "n": 2
-            },
-            {
-              "label": "segmentation models",
-              "href": "#skill:segmentation-models",
-              "n": 2
-            },
-            {
-              "label": "X-ray annotation",
-              "href": "#skill:x-ray-annotation",
-              "n": 2
-            }
-          ],
-          "featured": false
-        },
-        {
-          "slug": "languages-and-frameworks",
-          "title": "Languages and frameworks",
-          "kicker": "skills · 3 of 8",
-          "summary": "20 skills; 13 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "Python",
-              "href": "#skill:python",
-              "n": 8
-            },
-            {
-              "label": "scikit-learn",
-              "href": "#skill:scikit-learn",
-              "n": 2
-            },
-            {
-              "label": "TensorFlow",
-              "href": "#skill:tensorflow",
-              "n": 2
-            },
-            {
-              "label": "PyTorch"
-            },
-            {
-              "label": "PyTorch Lightning"
-            },
-            {
-              "label": "LangChain",
-              "href": "#skill:langchain",
-              "n": 2
-            },
-            {
-              "label": "LangGraph",
-              "href": "#skill:langgraph",
-              "n": 1
-            },
-            {
-              "label": "Google ADK",
-              "href": "#skill:google-adk",
-              "n": 1
-            },
-            {
-              "label": "Google Gemini APIs",
-              "href": "#skill:google-gemini-apis",
-              "n": 2
-            },
-            {
-              "label": "OpenAI SDK"
-            },
-            {
-              "label": "CrewAI"
-            },
-            {
-              "label": "Pandas",
-              "href": "#skill:pandas",
-              "n": 2
-            },
-            {
-              "label": "NumPy",
-              "href": "#skill:numpy",
-              "n": 2
-            },
-            {
-              "label": "asyncio",
-              "href": "#skill:asyncio",
-              "n": 1
-            },
-            {
-              "label": "FastAPI",
-              "href": "#skill:fastapi",
-              "n": 1
-            },
-            {
-              "label": "Flask"
-            },
-            {
-              "label": "FastMCP"
-            },
-            {
-              "label": "gRPC"
-            },
-            {
-              "label": "Pydantic",
-              "href": "#skill:pydantic",
-              "n": 1
-            },
-            {
-              "label": "PyDICOM",
-              "href": "#skill:pydicom",
-              "n": 2
-            }
-          ],
-          "featured": false
-        },
-        {
-          "slug": "llm-fine-tuning-and-small-models",
-          "title": "LLM fine-tuning and small models",
-          "kicker": "skills · 4 of 8",
-          "summary": "6 skills.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "Unsloth"
-            },
-            {
-              "label": "LoRA and QLoRA (PEFT)"
-            },
-            {
-              "label": "supervised fine-tuning (SFT)"
-            },
-            {
-              "label": "Hugging Face Transformers and TRL"
-            },
-            {
-              "label": "4-bit and 8-bit quantized fine-tuning"
-            },
-            {
-              "label": "fine-tuning small models (Gemma, Llama, Phi)"
-            }
-          ],
-          "featured": false
-        },
-        {
-          "slug": "llm-inference-and-serving",
-          "title": "LLM inference and serving",
-          "kicker": "skills · 5 of 8",
-          "summary": "7 skills; 1 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "vLLM"
-            },
-            {
-              "label": "Ollama"
-            },
-            {
-              "label": "llama.cpp"
-            },
-            {
-              "label": "model quantization (GGUF, AWQ)"
-            },
-            {
-              "label": "KV-cache optimization"
-            },
-            {
-              "label": "batching and streaming inference"
-            },
-            {
-              "label": "OpenAI-compatible API serving",
-              "href": "#skill:openai-compatible-api-serving",
-              "n": 1
-            }
-          ],
-          "featured": false
-        },
-        {
-          "slug": "cloud-and-devops",
-          "title": "Cloud and DevOps",
-          "kicker": "skills · 6 of 8",
-          "summary": "3 skills; 1 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "AWS (S3, Lambda, SageMaker, EC2, Bedrock)",
-              "href": "#skill:aws-s3-lambda-sagemaker-ec2-bedrock",
-              "n": 2
-            },
-            {
-              "label": "Docker"
-            },
-            {
-              "label": "Azure AI"
-            }
-          ],
-          "featured": false
-        },
-        {
-          "slug": "data-and-analytics",
-          "title": "Data and analytics",
-          "kicker": "skills · 7 of 8",
-          "summary": "6 skills; 6 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "Data science",
-              "href": "#skill:data-science",
-              "n": 3
-            },
-            {
-              "label": "predictive modeling",
-              "href": "#skill:predictive-modeling",
-              "n": 3
-            },
-            {
-              "label": "EDA",
-              "href": "#skill:eda",
-              "n": 2
-            },
-            {
-              "label": "ETL",
-              "href": "#skill:etl",
-              "n": 1
-            },
-            {
-              "label": "DICOM processing",
-              "href": "#skill:dicom-processing",
-              "n": 2
-            },
-            {
-              "label": "Power BI",
-              "href": "#skill:power-bi",
-              "n": 1
-            }
-          ],
-          "featured": false
-        },
-        {
-          "slug": "computer-science-foundations",
-          "title": "Computer science foundations",
-          "kicker": "skills · 8 of 8",
-          "summary": "6 skills; 3 open the work that used them.",
-          "body": "",
-          "tags": [],
-          "chips": [
-            {
-              "label": "Algorithms"
-            },
-            {
-              "label": "data structures"
-            },
-            {
-              "label": "OOP",
-              "href": "#skill:oop",
-              "n": 1
-            },
-            {
-              "label": "DBMS",
-              "href": "#skill:dbms",
-              "n": 1
-            },
-            {
-              "label": "computer networks"
-            },
-            {
-              "label": "system design for AI",
-              "href": "#skill:system-design-for-ai",
-              "n": 2
-            }
-          ],
-          "featured": false
-        }
-      ]
-    },
-    {
       "id": "projects",
       "label": "Projects",
       "path": "https://rishabh-hota.vercel.app/projects",
@@ -3018,6 +2142,824 @@
               "href": "#skill:data-science"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "label": "Experience",
+      "path": "https://rishabh-hota.vercel.app/experience",
+      "intro": "Nearly 4 years in industry, from a founding team to Sr. AI Researcher.",
+      "items": [
+        {
+          "slug": "01-simplilearn-sr-ai-researcher",
+          "title": "Sr. AI Researcher",
+          "kicker": "Simplilearn · Mar 2026 – Present",
+          "summary": "Rishabh's current role. He leads hands-on research into new AI technology and turns it into automation for the business.",
+          "body": "Automating complex, multi-step business workflows with AI agents. Agentic orchestration: designing how multiple agents, tools and human reviewers work together.",
+          "tags": [
+            "On-site, Bengaluru, Karnataka"
+          ],
+          "featured": true,
+          "link": {
+            "label": "The role in detail",
+            "href": "#item:experience/01-simplilearn-sr-ai-researcher"
+          },
+          "related": {
+            "label": "The written timeline",
+            "href": "https://rishabh-hota.vercel.app/experience"
+          },
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Rishabh's current role. He leads hands-on research into new AI technology and turns it into automation for the business."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Built the Product Launch System: AI automation with a human in the loop that connects the product, content and design teams in one tool, from programme sheet to editable Illustrator artwork; in use as an internal tool.",
+                "Automating complex, multi-step business workflows with AI agents.",
+                "Agentic orchestration: designing how multiple agents, tools and human reviewers work together.",
+                "Open-source work.",
+                "Hands-on research on new technology as it emerges, turned into working prototypes."
+              ]
+            }
+          ],
+          "skills": [
+            {
+              "label": "agentic AI and harness engineering",
+              "href": "#skill:agentic-ai-and-harness-engineering"
+            },
+            {
+              "label": "AI and agentic AI orchestration",
+              "href": "#skill:ai-and-agentic-ai-orchestration"
+            },
+            {
+              "label": "automation engineering",
+              "href": "#skill:automation-engineering"
+            },
+            {
+              "label": "open source",
+              "href": "#skill:open-source"
+            },
+            {
+              "label": "system design",
+              "href": "#skill:system-design"
+            },
+            {
+              "label": "Claude Code",
+              "href": "#skill:claude-code"
+            }
+          ]
+        },
+        {
+          "slug": "02-simplilearn-ai-researcher",
+          "title": "AI Researcher",
+          "kicker": "Simplilearn · Mar 2025 – Mar 2026",
+          "summary": "Tracked and dissected emerging AI breakthroughs (MCP, agentic AI, LLMs, Gemini) and turned them into hands-on prototypes.",
+          "body": "Built, validated and documented research demos; curated a code-backed learning hub. Designed bite-sized, code-driven learning modules and influenced the roadmap for next-generation AI features.",
+          "tags": [
+            "On-site, Bengaluru, Karnataka"
+          ],
+          "featured": false,
+          "link": {
+            "label": "The role in detail",
+            "href": "#item:experience/02-simplilearn-ai-researcher"
+          },
+          "related": {
+            "label": "The written timeline",
+            "href": "https://rishabh-hota.vercel.app/experience"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "Tracked and dissected emerging AI breakthroughs (MCP, agentic AI, LLMs, Gemini) and turned them into hands-on prototypes.",
+                "Built, validated and documented research demos; curated a code-backed learning hub.",
+                "Designed bite-sized, code-driven learning modules and influenced the roadmap for next-generation AI features.",
+                "Built scalable GenAI applications around the research.",
+                "Projects in this role include the Collaterals Agent (Best Team Award), TurboTrade (Zerodha MCP copilot), a scalable sales-training chatbot, and Gemma 3n on-device research."
+              ]
+            }
+          ],
+          "skills": [
+            {
+              "label": "Model Context Protocol (MCP)",
+              "href": "#skill:model-context-protocol-mcp"
+            },
+            {
+              "label": "Generative AI",
+              "href": "#skill:generative-ai"
+            },
+            {
+              "label": "GenAI applications",
+              "href": "#skill:genai-applications"
+            },
+            {
+              "label": "Google Gemini APIs",
+              "href": "#skill:google-gemini-apis"
+            },
+            {
+              "label": "research publication",
+              "href": "#skill:research-publication"
+            },
+            {
+              "label": "chatbot design",
+              "href": "#skill:chatbot-design"
+            }
+          ]
+        },
+        {
+          "slug": "03-osteosconnect-ai-engineer",
+          "title": "Founding AI Engineer",
+          "kicker": "OsteosConnect Inc · Feb 2024 – Mar 2025",
+          "summary": "On OsteosConnect's founding team, led clinicians and engineers from the MVP to production at Fortis Hospital: an osteoarthritis pipeline that grades a knee X-ray at 98% accuracy and AUC…",
+          "body": "Tested in a randomised controlled trial of OA patients at SRM Medical College, Trichy (supervised by Dr. Mahesh Magadum); deployed and scaled in production at Fortis Hospital, Nagarbhavi, Bengaluru. More than 90%…",
+          "tags": [
+            "Remote, California"
+          ],
+          "featured": false,
+          "link": {
+            "label": "The role in detail",
+            "href": "#item:experience/03-osteosconnect-ai-engineer"
+          },
+          "related": {
+            "label": "The written timeline",
+            "href": "https://rishabh-hota.vercel.app/experience"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "On OsteosConnect's founding team, led clinicians and engineers from the MVP to production at Fortis Hospital: an osteoarthritis pipeline that grades a knee X-ray at 98% accuracy and AUC (Kellgren–Lawrence) and turns it into a doctor's report in under two minutes, with custom segmentation of osteophytes, sclerosis and joint space to double-check the grade, and measured findings (TensorFlow; AWS EC2 H100 cluster, Lambda, API Gateway).",
+                "Tested in a randomised controlled trial of OA patients at SRM Medical College, Trichy (supervised by Dr. Mahesh Magadum); deployed and scaled in production at Fortis Hospital, Nagarbhavi, Bengaluru. More than 90% concordance with radiologists; surpassed competitor RBKnee.",
+                "Implemented a continuous feedback loop that retrains the model on doctor-validated ground truth."
+              ]
+            }
+          ],
+          "skills": [
+            {
+              "label": "computer vision",
+              "href": "#skill:computer-vision"
+            },
+            {
+              "label": "deep learning",
+              "href": "#skill:deep-learning"
+            },
+            {
+              "label": "classification",
+              "href": "#skill:classification"
+            },
+            {
+              "label": "AWS (S3, Lambda, SageMaker, EC2, Bedrock)",
+              "href": "#skill:aws-s3-lambda-sagemaker-ec2-bedrock"
+            },
+            {
+              "label": "healthcare automation",
+              "href": "#skill:healthcare-automation"
+            },
+            {
+              "label": "TensorFlow",
+              "href": "#skill:tensorflow"
+            },
+            {
+              "label": "X-ray annotation",
+              "href": "#skill:x-ray-annotation"
+            }
+          ]
+        },
+        {
+          "slug": "04-osteosconnect-intern",
+          "title": "AI/ML Intern",
+          "kicker": "OsteosConnect Inc · Jul 2023 – Jan 2024",
+          "summary": "Hypothesized and prototyped ML approaches for automated osteoarthritis grading.",
+          "body": "Ran exploratory data analysis on DICOM imagery and set up baseline classifiers (logistic regression, random forest).",
+          "tags": [
+            "Remote, California"
+          ],
+          "featured": false,
+          "link": {
+            "label": "The role in detail",
+            "href": "#item:experience/04-osteosconnect-intern"
+          },
+          "related": {
+            "label": "The written timeline",
+            "href": "https://rishabh-hota.vercel.app/experience"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "Hypothesized and prototyped ML approaches for automated osteoarthritis grading.",
+                "Ran exploratory data analysis on DICOM imagery and set up baseline classifiers (logistic regression, random forest)."
+              ]
+            }
+          ],
+          "skills": [
+            {
+              "label": "EDA",
+              "href": "#skill:eda"
+            },
+            {
+              "label": "DICOM processing",
+              "href": "#skill:dicom-processing"
+            },
+            {
+              "label": "PyDICOM",
+              "href": "#skill:pydicom"
+            },
+            {
+              "label": "machine learning",
+              "href": "#skill:machine-learning"
+            },
+            {
+              "label": "scikit-learn",
+              "href": "#skill:scikit-learn"
+            },
+            {
+              "label": "Pandas",
+              "href": "#skill:pandas"
+            },
+            {
+              "label": "NumPy",
+              "href": "#skill:numpy"
+            }
+          ]
+        },
+        {
+          "slug": "05-smartknower-intern",
+          "title": "Data Science & ML Intern",
+          "kicker": "Smartknower Pvt Ltd · Nov 2020 – Jan 2021",
+          "summary": "Built a full ETL pipeline, feature engineering and predictive models.",
+          "body": "Developed Power BI dashboards for sales forecasting and presented actionable insights.",
+          "tags": [
+            "Bangalore"
+          ],
+          "featured": false,
+          "link": {
+            "label": "The role in detail",
+            "href": "#item:experience/05-smartknower-intern"
+          },
+          "related": {
+            "label": "The written timeline",
+            "href": "https://rishabh-hota.vercel.app/experience"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "Built a full ETL pipeline, feature engineering and predictive models.",
+                "Developed Power BI dashboards for sales forecasting and presented actionable insights."
+              ]
+            }
+          ],
+          "skills": [
+            {
+              "label": "ETL",
+              "href": "#skill:etl"
+            },
+            {
+              "label": "Power BI",
+              "href": "#skill:power-bi"
+            },
+            {
+              "label": "predictive modeling",
+              "href": "#skill:predictive-modeling"
+            },
+            {
+              "label": "data science",
+              "href": "#skill:data-science"
+            },
+            {
+              "label": "Pandas",
+              "href": "#skill:pandas"
+            },
+            {
+              "label": "NumPy",
+              "href": "#skill:numpy"
+            },
+            {
+              "label": "EDA",
+              "href": "#skill:eda"
+            },
+            {
+              "label": "scikit-learn",
+              "href": "#skill:scikit-learn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "path": "https://rishabh-hota.vercel.app/experience",
+      "intro": "An engineer by degree; everything after it, by building.",
+      "items": [
+        {
+          "slug": "be-ece",
+          "title": "B.E., Electronics & Communication",
+          "kicker": "Aug 2019 – Aug 2023",
+          "summary": "B.M.S. College of Engineering, Bangalore",
+          "body": "",
+          "tags": [
+            "GPA 7.65/10"
+          ],
+          "featured": true,
+          "link": {
+            "label": "The written timeline",
+            "href": "https://rishabh-hota.vercel.app/experience"
+          }
+        },
+        {
+          "slug": "intermediate",
+          "title": "Intermediate (PCM)",
+          "kicker": "2017–2018",
+          "summary": "Shiv Jyoti Convent School, Kota",
+          "body": "",
+          "tags": [
+            "80%"
+          ],
+          "featured": false
+        },
+        {
+          "slug": "matriculation",
+          "title": "Matriculation",
+          "kicker": "2015–2016",
+          "summary": "Sri Chaitanya Techno School, Vizag",
+          "body": "",
+          "tags": [
+            "CGPA 10"
+          ],
+          "featured": false
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "label": "Skills",
+      "path": "https://rishabh-hota.vercel.app/experience",
+      "intro": "86 skills in 8 areas; 57 open the work that used them.",
+      "items": [
+        {
+          "slug": "key-skills",
+          "title": "Key skills",
+          "kicker": "skills · 1 of 8",
+          "summary": "23 skills; 19 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "Forward Deployed Engineering"
+            },
+            {
+              "label": "system design",
+              "href": "#skill:system-design",
+              "n": 3
+            },
+            {
+              "label": "open source",
+              "href": "#skill:open-source",
+              "n": 2
+            },
+            {
+              "label": "Azure AI Foundry"
+            },
+            {
+              "label": "AWS Bedrock"
+            },
+            {
+              "label": "agent and LLM evaluation",
+              "href": "#skill:agent-and-llm-evaluation",
+              "n": 2
+            },
+            {
+              "label": "agent and LLM guardrailing and deployment",
+              "href": "#skill:agent-and-llm-guardrailing-and-deployment",
+              "n": 3
+            },
+            {
+              "label": "token optimization",
+              "href": "#skill:token-optimization",
+              "n": 1
+            },
+            {
+              "label": "agentic AI and harness engineering",
+              "href": "#skill:agentic-ai-and-harness-engineering",
+              "n": 4
+            },
+            {
+              "label": "loop engineering",
+              "href": "#skill:loop-engineering",
+              "n": 1
+            },
+            {
+              "label": "automation engineering",
+              "href": "#skill:automation-engineering",
+              "n": 3
+            },
+            {
+              "label": "chatbot design",
+              "href": "#skill:chatbot-design",
+              "n": 4
+            },
+            {
+              "label": "AI and agentic AI orchestration",
+              "href": "#skill:ai-and-agentic-ai-orchestration",
+              "n": 3
+            },
+            {
+              "label": "LLM architecture and fine-tuning"
+            },
+            {
+              "label": "RAG in production",
+              "href": "#skill:rag-in-production",
+              "n": 1
+            },
+            {
+              "label": "Model Context Protocol (MCP)",
+              "href": "#skill:model-context-protocol-mcp",
+              "n": 2
+            },
+            {
+              "label": "healthcare automation",
+              "href": "#skill:healthcare-automation",
+              "n": 4
+            },
+            {
+              "label": "research publication",
+              "href": "#skill:research-publication",
+              "n": 9
+            },
+            {
+              "label": "Claude Code",
+              "href": "#skill:claude-code",
+              "n": 3
+            },
+            {
+              "label": "Claude Science and Claude Skills",
+              "href": "#skill:claude-science-and-claude-skills",
+              "n": 2
+            },
+            {
+              "label": "speech generation",
+              "href": "#skill:speech-generation",
+              "n": 1
+            },
+            {
+              "label": "classification",
+              "href": "#skill:classification",
+              "n": 4
+            },
+            {
+              "label": "GenAI applications",
+              "href": "#skill:genai-applications",
+              "n": 9
+            }
+          ],
+          "featured": true
+        },
+        {
+          "slug": "ai-and-ml",
+          "title": "AI and ML",
+          "kicker": "skills · 2 of 8",
+          "summary": "15 skills; 14 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "Generative AI",
+              "href": "#skill:generative-ai",
+              "n": 9
+            },
+            {
+              "label": "agentic AI and agentic RAG"
+            },
+            {
+              "label": "multi-agent systems",
+              "href": "#skill:multi-agent-systems",
+              "n": 1
+            },
+            {
+              "label": "retrieval-augmented generation (RAG and Graph RAG)",
+              "href": "#skill:retrieval-augmented-generation-rag-and-graph-rag",
+              "n": 5
+            },
+            {
+              "label": "MCP",
+              "href": "#skill:mcp",
+              "n": 1
+            },
+            {
+              "label": "chatbots",
+              "href": "#skill:chatbots",
+              "n": 4
+            },
+            {
+              "label": "vector databases (Redis, FAISS and others)",
+              "href": "#skill:vector-databases-redis-faiss-and-others",
+              "n": 2
+            },
+            {
+              "label": "machine learning",
+              "href": "#skill:machine-learning",
+              "n": 7
+            },
+            {
+              "label": "deep learning",
+              "href": "#skill:deep-learning",
+              "n": 10
+            },
+            {
+              "label": "computer vision",
+              "href": "#skill:computer-vision",
+              "n": 6
+            },
+            {
+              "label": "CNNs",
+              "href": "#skill:cnns",
+              "n": 4
+            },
+            {
+              "label": "NLP",
+              "href": "#skill:nlp",
+              "n": 2
+            },
+            {
+              "label": "transformers",
+              "href": "#skill:transformers",
+              "n": 2
+            },
+            {
+              "label": "segmentation models",
+              "href": "#skill:segmentation-models",
+              "n": 2
+            },
+            {
+              "label": "X-ray annotation",
+              "href": "#skill:x-ray-annotation",
+              "n": 2
+            }
+          ],
+          "featured": false
+        },
+        {
+          "slug": "languages-and-frameworks",
+          "title": "Languages and frameworks",
+          "kicker": "skills · 3 of 8",
+          "summary": "20 skills; 13 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "Python",
+              "href": "#skill:python",
+              "n": 8
+            },
+            {
+              "label": "scikit-learn",
+              "href": "#skill:scikit-learn",
+              "n": 2
+            },
+            {
+              "label": "TensorFlow",
+              "href": "#skill:tensorflow",
+              "n": 2
+            },
+            {
+              "label": "PyTorch"
+            },
+            {
+              "label": "PyTorch Lightning"
+            },
+            {
+              "label": "LangChain",
+              "href": "#skill:langchain",
+              "n": 2
+            },
+            {
+              "label": "LangGraph",
+              "href": "#skill:langgraph",
+              "n": 1
+            },
+            {
+              "label": "Google ADK",
+              "href": "#skill:google-adk",
+              "n": 1
+            },
+            {
+              "label": "Google Gemini APIs",
+              "href": "#skill:google-gemini-apis",
+              "n": 2
+            },
+            {
+              "label": "OpenAI SDK"
+            },
+            {
+              "label": "CrewAI"
+            },
+            {
+              "label": "Pandas",
+              "href": "#skill:pandas",
+              "n": 2
+            },
+            {
+              "label": "NumPy",
+              "href": "#skill:numpy",
+              "n": 2
+            },
+            {
+              "label": "asyncio",
+              "href": "#skill:asyncio",
+              "n": 1
+            },
+            {
+              "label": "FastAPI",
+              "href": "#skill:fastapi",
+              "n": 1
+            },
+            {
+              "label": "Flask"
+            },
+            {
+              "label": "FastMCP"
+            },
+            {
+              "label": "gRPC"
+            },
+            {
+              "label": "Pydantic",
+              "href": "#skill:pydantic",
+              "n": 1
+            },
+            {
+              "label": "PyDICOM",
+              "href": "#skill:pydicom",
+              "n": 2
+            }
+          ],
+          "featured": false
+        },
+        {
+          "slug": "llm-fine-tuning-and-small-models",
+          "title": "LLM fine-tuning and small models",
+          "kicker": "skills · 4 of 8",
+          "summary": "6 skills.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "Unsloth"
+            },
+            {
+              "label": "LoRA and QLoRA (PEFT)"
+            },
+            {
+              "label": "supervised fine-tuning (SFT)"
+            },
+            {
+              "label": "Hugging Face Transformers and TRL"
+            },
+            {
+              "label": "4-bit and 8-bit quantized fine-tuning"
+            },
+            {
+              "label": "fine-tuning small models (Gemma, Llama, Phi)"
+            }
+          ],
+          "featured": false
+        },
+        {
+          "slug": "llm-inference-and-serving",
+          "title": "LLM inference and serving",
+          "kicker": "skills · 5 of 8",
+          "summary": "7 skills; 1 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "vLLM"
+            },
+            {
+              "label": "Ollama"
+            },
+            {
+              "label": "llama.cpp"
+            },
+            {
+              "label": "model quantization (GGUF, AWQ)"
+            },
+            {
+              "label": "KV-cache optimization"
+            },
+            {
+              "label": "batching and streaming inference"
+            },
+            {
+              "label": "OpenAI-compatible API serving",
+              "href": "#skill:openai-compatible-api-serving",
+              "n": 1
+            }
+          ],
+          "featured": false
+        },
+        {
+          "slug": "cloud-and-devops",
+          "title": "Cloud and DevOps",
+          "kicker": "skills · 6 of 8",
+          "summary": "3 skills; 1 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "AWS (S3, Lambda, SageMaker, EC2, Bedrock)",
+              "href": "#skill:aws-s3-lambda-sagemaker-ec2-bedrock",
+              "n": 2
+            },
+            {
+              "label": "Docker"
+            },
+            {
+              "label": "Azure AI"
+            }
+          ],
+          "featured": false
+        },
+        {
+          "slug": "data-and-analytics",
+          "title": "Data and analytics",
+          "kicker": "skills · 7 of 8",
+          "summary": "6 skills; 6 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "Data science",
+              "href": "#skill:data-science",
+              "n": 3
+            },
+            {
+              "label": "predictive modeling",
+              "href": "#skill:predictive-modeling",
+              "n": 3
+            },
+            {
+              "label": "EDA",
+              "href": "#skill:eda",
+              "n": 2
+            },
+            {
+              "label": "ETL",
+              "href": "#skill:etl",
+              "n": 1
+            },
+            {
+              "label": "DICOM processing",
+              "href": "#skill:dicom-processing",
+              "n": 2
+            },
+            {
+              "label": "Power BI",
+              "href": "#skill:power-bi",
+              "n": 1
+            }
+          ],
+          "featured": false
+        },
+        {
+          "slug": "computer-science-foundations",
+          "title": "Computer science foundations",
+          "kicker": "skills · 8 of 8",
+          "summary": "6 skills; 3 open the work that used them.",
+          "body": "",
+          "tags": [],
+          "chips": [
+            {
+              "label": "Algorithms"
+            },
+            {
+              "label": "data structures"
+            },
+            {
+              "label": "OOP",
+              "href": "#skill:oop",
+              "n": 1
+            },
+            {
+              "label": "DBMS",
+              "href": "#skill:dbms",
+              "n": 1
+            },
+            {
+              "label": "computer networks"
+            },
+            {
+              "label": "system design for AI",
+              "href": "#skill:system-design-for-ai",
+              "n": 2
+            }
+          ],
+          "featured": false
         }
       ]
     },
