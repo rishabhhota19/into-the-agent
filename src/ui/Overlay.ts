@@ -33,8 +33,8 @@ export class Overlay {
   private hintShown = false;
   /** Fired for every link that points inside the descent (`#project:`, `#item:`, `#skill:`, `#go:`, `#ask`). */
   onLink?: (href: string) => void;
-  /** The station text showing right now, for anything that must keep out of its way. */
-  active: HTMLElement | null = null;
+  /** The station texts showing right now (two when a stop has a second card), for anything that must keep out of their way. */
+  actives: HTMLElement[] = [];
 
   constructor(chapters: Chapter[]) {
     const depth = document.getElementById('gate-depth');
@@ -46,7 +46,8 @@ export class Overlay {
       this.onLink?.(a.getAttribute('href') ?? '');
     });
     chapters.forEach((c, k) => {
-      const ts = c.texts.map((x) => x.t).sort((a, b) => a - b);
+      // Distinct stops only: two cards on one stop must not make the gap between stops zero.
+      const ts = [...new Set(c.texts.map((x) => x.t))].sort((a, b) => a - b);
       let gap = 1;
       for (let i = 1; i < ts.length; i++) gap = Math.min(gap, ts[i] - ts[i - 1]);
       const half = Math.min(0.11, gap * 0.42);
@@ -55,20 +56,42 @@ export class Overlay {
         const long = txt.title.replace(/<[^>]*>/g, '').length > 70;
         // A wall of chips (a skill group, a trio of certificates) gets a wider, quieter card.
         const wall = (txt.tags?.length ?? 0) > 4 && txt.tags!.some((t) => typeof t !== 'string' && (t.href || t.note));
-        el.className = `text text--${txt.align}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
+        el.className = `text text--${txt.align}${txt.top ? ' text--top' : ''}${txt.compact ? ' text--compact' : ''}${txt.cards ? (txt.layout === 'row' ? ' text--row' : ' text--trio') : ''}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
         el.style.setProperty('--accent', `#${c.accent.getHexString()}`);
         const tags = txt.tags?.length ? `<ul class="text__tags">${txt.tags.map(chipHtml).join('')}</ul>` : '';
         const internal = txt.link?.href.startsWith('#') ?? false;
         const link = txt.link
-          ? `<a class="text__link" href="${esc(txt.link.href)}"${internal ? '' : ' target="_blank" rel="noopener"'}>${esc(txt.link.label)} →</a>`
+          ? `<a class="text__link" href="${esc(txt.link.href)}"${internal ? '' : ' target="_blank" rel="noopener"'}>${esc(txt.link.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`
           : '';
-        el.innerHTML =
+        // A card that opens something inside the descent opens it from its title too: the biggest thing on screen.
+        const title = internal ? `<a class="text__title-link" href="${esc(txt.link!.href)}" tabindex="-1">${txt.title}</a>` : txt.title;
+        // Cards side by side: each its own clickable title, words, chips and pill.
+        const cards = txt.cards?.length
+          ? `<div class="trio">${txt.cards
+              .map((card) => {
+                const href = card.link ? esc(card.link.href) : '';
+                const inside = card.link?.href.startsWith('#') ?? false;
+                return (
+                  `<article class="trio__card">` +
+                  (card.kicker ? `<p class="trio__kicker mono">${esc(card.kicker)}</p>` : '') +
+                  `<h3 class="trio__title">${card.link && inside ? `<a class="text__title-link" href="${href}" tabindex="-1">${esc(card.title)}</a>` : esc(card.title)}</h3>` +
+                  (card.body ? `<p class="trio__body">${esc(card.body)}</p>` : '') +
+                  (card.tags?.length ? `<ul class="text__tags">${card.tags.map(chipHtml).join('')}</ul>` : '') +
+                  (card.link
+                    ? `<a class="text__link" href="${href}"${inside ? '' : ' target="_blank" rel="noopener"'}>${esc(card.link.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`
+                    : '') +
+                  `</article>`
+                );
+              })
+              .join('')}</div>`
+          : '';
+        const head =
           (txt.kicker ? `<p class="text__kicker mono">${esc(txt.kicker)}</p>` : '') +
           iconFor(txt.slug) +
-          `<h2 class="text__title">${txt.title}</h2>` +
-          (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') +
-          tags +
-          link;
+          `<h2 class="text__title">${title}</h2>`;
+        el.innerHTML = cards
+          ? `<div class="trio__head">${head}</div>${cards}`
+          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + tags + link;
         this.texts.appendChild(el);
         this.nodes.push({ chapter: k, t: txt.t, half, el });
       }
@@ -105,12 +128,12 @@ export class Overlay {
       this.hintShown = true;
       this.hint.classList.remove('is-on');
     }
-    let active: HTMLElement | null = null;
+    const actives: HTMLElement[] = [];
     for (const n of this.nodes) {
       const on = !st.plunging && !st.traveling && n.chapter === st.chapter && Math.abs(n.t - st.t) < n.half;
       n.el.classList.toggle('is-on', on);
-      if (on) active = n.el;
+      if (on) actives.push(n.el);
     }
-    this.active = active;
+    this.actives = actives;
   }
 }

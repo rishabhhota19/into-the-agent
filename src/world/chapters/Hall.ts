@@ -35,6 +35,8 @@ export interface HallOptions {
   spacing?: number;
   /** Wheel pixels per item (one more for the way in). */
   pace?: number;
+  /** Every item on one stop, in a row of cards: the chamber read in one look, then on down. */
+  together?: boolean;
 }
 
 const HOLE = 7.3;
@@ -87,6 +89,19 @@ export class Hall extends Chapter {
     points.push([new Vector3(0, 2.4, -L + 0.2), new Vector3(0, -30, -L + 0.2)]);
     this.definePath(points);
 
+    if (options.together) {
+      this.contentPx = 1400;
+      this.stations.push(0);
+      this.texts.push({
+        t: 0,
+        align: 'left',
+        layout: 'row',
+        kicker: `chamber · ${section.label.toLowerCase()}`,
+        title: `${section.label}. <em>${section.intro}</em>`,
+        cards: section.items.map((it) => ({ kicker: it.kicker, title: it.title, body: it.summary, tags: it.tags, link: it.link })),
+      });
+      return;
+    }
     const fr = this.pathFractions(points.length);
     this.stations.push(0, ...fr.slice(1, 1 + n));
     this.texts.push({ t: 0, align: 'left', kicker: `chamber · ${section.label.toLowerCase()}`, title: `${section.label}. <em>${section.intro}</em>` });

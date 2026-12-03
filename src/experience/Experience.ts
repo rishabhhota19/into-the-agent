@@ -127,6 +127,8 @@ export class Experience {
       services: (s) => new Dock(s, SITE.dock),
       contact: (s) => new Timefold(s, this.village.target.texture),
       // Walls of cards: the skills (each opening the work that used it) and the certificates.
+      // Education in one look: the three degrees side by side, then on down.
+      education: (s) => new Hall(s, PALETTES.education, { together: true }),
       skills: (s) => new Wall(s, PALETTES.skills),
       certifications: (s) => new Wall(s, PALETTES.certifications),
     };
@@ -145,7 +147,10 @@ export class Experience {
     this.pipeline = new Pipeline(this.renderer, this.scene, this.rig.camera, this.quality);
     this.overlay = new Overlay(this.chapters);
     this.overlay.onLink = (href) => this.follow(href);
-    this.rail = new Rail(this.chapters, (k) => void this.travelTo(k));
+    this.rail = new Rail(this.chapters, (k) => void this.travelTo(k), {
+      home: 'The headline, the years, the best three builds',
+      ...Object.fromEntries(SITE.sections.map((s) => [s.id, s.intro])),
+    });
 
     this.stage = new ProjectStage(window.innerWidth / window.innerHeight, this.env);
     this.stageAtmosphere = { fog: new Color(0x08161c), density: 0.05, grade: this.stage.grade };
@@ -410,6 +415,10 @@ export class Experience {
     return SITE.sections.find((s) => s.id === id)?.items ?? [];
   }
 
+  private get projects(): Item[] {
+    return this.section('projects');
+  }
+
   /**
    * Every address inside the descent, wherever it was clicked: a station link, a chip, a line in a window.
    *   #project:slug      a project's window        #item:chamber/slug   any other item's window
@@ -468,6 +477,8 @@ export class Experience {
     if (slug) this.openProject(slug);
   }
 
+  private readonly peek = document.getElementById('peek') as HTMLElement | null;
+
   private updateHover(): void {
     if (!this.hoverDirty || this.window.isOpen) return;
     this.hoverDirty = false;
@@ -475,10 +486,18 @@ export class Experience {
     if (slug !== this.hoverSlug) {
       this.hoverSlug = slug;
       this.renderer.domElement.classList.toggle('is-hover', slug !== null);
+      // A tag beside the pointer over a project's screen: its name and an invitation to open it.
+      const title = slug ? this.projects.find((p) => p.slug === slug)?.title : undefined;
+      if (this.peek) {
+        if (title) this.peek.querySelector('.peek__title')!.textContent = title;
+        this.peek.classList.toggle('is-on', Boolean(title));
+      }
     }
+    if (this.peek && slug) this.peek.style.transform = `translate(${Math.round(this.pointer.x + 18)}px, ${Math.round(this.pointer.y + 18)}px)`;
   }
 
   openProject(slug: string): void {
+    this.peek?.classList.remove('is-on');
     this.openItem('projects', slug);
   }
 
@@ -560,7 +579,7 @@ export class Experience {
 
     this.pipeline.render(dt, this.elapsed, Math.max(this.scroll.smear, burstSmear), atm);
     this.overlay.update(st, this.scroll.touched);
-    this.rail.update(st, this.overlay.active);
+    this.rail.update(st);
     this.probeFps();
   };
 

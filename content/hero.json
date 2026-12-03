@@ -1,5 +1,10 @@
 {
   "kicker": "Sr. AI Researcher · Simplilearn · Bengaluru",
   "title": "I turn new AI research into <em>systems that ship.</em>",
-  "body": "Three years from paper to production: an agentic Product Launch System in daily use, a knee-X-ray pipeline grading at 98% and deployed at Fortis, LCSNet published in Elsevier's Intelligence-Based Medicine. Open to AI, GenAI/LLM, agentic and forward-deployed engineering roles — full-time or freelance."
+  "body": "Founding AI engineer at OsteosConnect: led a knee-X-ray pipeline that grades osteoarthritis at 98%, tested in a randomised controlled trial at SRM Medical College, Trichy, and put into production at Fortis Hospital. Now Sr. AI Researcher at Simplilearn, behind an agentic Product Launch System used across three teams; LCSNet is published in Elsevier. Open to AI, GenAI/LLM, agentic and forward-deployed engineering roles — full-time or freelance.",
+  "history": {
+    "kicker": "experience",
+    "title": "Nearly 4 years in industry. <em>6 years in AI research.</em>",
+    "body": "Industry: OsteosConnect's founding team, then Simplilearn. Research: published in Springer and Elsevier, five more papers submitted, under review or in progress."
+  }
 }

@@ -18,6 +18,10 @@ export interface StationText {
   /** The content item this text is about, the same slug the written site's anchors use. */
   slug?: string;
   align: 'left' | 'right' | 'center';
+  /** Stands in the upper corner instead of the lower: one of two cards on the same stop. */
+  top?: boolean;
+  /** A smaller card (the first frame's experience card), so two fit on one stop. */
+  compact?: boolean;
   kicker?: string;
   /** May contain <em> for a dimmed run. */
   title: string;
@@ -25,6 +29,10 @@ export interface StationText {
   /** Chips under the body: words, or things to open. */
   tags?: (Chip | string)[];
   link?: Link;
+  /** Several cards side by side on one stop (the best three builds), each with its own title, words and link. */
+  cards?: { kicker?: string; title: string; body?: string; tags?: string[]; link?: Link }[];
+  /** How the cards stand: zigzag across the screen (the best builds), or one row (education at a glance). */
+  layout?: 'zigzag' | 'row';
 }
 
 export interface BuildContext {

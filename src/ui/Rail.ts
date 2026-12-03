@@ -3,40 +3,39 @@ import type { Chapter } from '../world/Chapter';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Below this width the rail is a row along the bottom edge instead of a column in a corner. */
+/** Below this width the rail is a row of ticks under the header, with only the current chamber named. */
 const NARROW = 640;
-/** Breathing room between the rail and a station text before the rail gives way. */
-const MARGIN = 18;
+/** Room kept between the rail and the name on the left and the chat pill on the right. */
+const GAP = 28;
 
 /**
- * The rail: one button per chamber, standing in a lower corner. Click one and
- * the descent warps there. It keeps to the corner the current text leaves free,
- * so it is never under the words: left by default, right when the text is left.
+ * The rail: one button per chamber, in a row across the top of the screen, between his name and the chat pill.
+ * Click one and the descent warps there; hovering one shows what that chamber holds. When every name does not fit
+ * the row, the chambers become ticks and only the current one is named (hovering a tick names it).
  */
 export class Rail {
   private readonly el = document.getElementById('rail') as HTMLElement;
   private readonly buttons: HTMLButtonElement[] = [];
-  private side: 'left' | 'right' = 'left';
   private active = -1;
   /** The chamber a click asked for, until the travel arrives. */
   private pending = -1;
   private pendingAt = 0;
   private enRoute = false;
-  private tick = 0;
-  private lastText: HTMLElement | null = null;
 
   constructor(
     private readonly chapters: Chapter[],
     private readonly onGo: (k: number) => void,
+    /** One line per chamber id: what it holds, shown on hover. */
+    captions: Record<string, string> = {},
   ) {
-    this.el.classList.toggle('rail--dense', chapters.length > 8);
     chapters.forEach((c, k) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'rail__btn';
       b.dataset.k = String(k);
       b.setAttribute('aria-label', `Go to ${c.label}`);
-      b.innerHTML = `<span class="rail__tick" aria-hidden="true"></span><span class="rail__label mono">${esc(c.label)}</span>`;
+      const tip = captions[c.id] ? `<span class="rail__tip" aria-hidden="true">${esc(captions[c.id])}</span>` : '';
+      b.innerHTML = `<span class="rail__label mono">${esc(c.label)}</span><span class="rail__tick" aria-hidden="true"></span>${tip}`;
       b.addEventListener('click', () => this.go(k));
       this.el.appendChild(b);
       this.buttons.push(b);
@@ -48,18 +47,28 @@ export class Rail {
       const k = Number.parseInt(e.key, 10) - 1;
       if (Number.isInteger(k) && k >= 0 && k < this.chapters.length) this.go(k);
     });
-    window.addEventListener('resize', () => this.place());
+    window.addEventListener('resize', () => this.fit());
     this.setActive(0);
   }
 
   show(): void {
     this.el.classList.add('is-on');
-    this.place();
+    this.fit();
   }
 
-  /** Hidden while a project window covers the scene. */
+  /** Hidden while a window covers the scene. */
   setCovered(covered: boolean): void {
     this.el.classList.toggle('is-covered', covered);
+  }
+
+  /** Names when they fit between the name and the chat pill, ticks when they do not. */
+  private fit(): void {
+    if (window.innerWidth < NARROW) return;
+    this.el.classList.remove('rail--ticks');
+    const brand = document.querySelector('.brand')?.getBoundingClientRect();
+    const ask = document.getElementById('ask')?.getBoundingClientRect();
+    const room = (ask?.left ?? window.innerWidth) - (brand?.right ?? 0) - 2 * GAP;
+    if (this.el.scrollWidth > room) this.el.classList.add('rail--ticks');
   }
 
   private go(k: number): void {
@@ -76,11 +85,13 @@ export class Rail {
     this.buttons.forEach((b, i) => {
       if (i === k) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
+      // The next chamber down is the one to invite: it glints now and then.
+      b.classList.toggle('rail__btn--next', i === k + 1);
     });
     this.el.style.setProperty('--accent', `#${this.chapters[k].accent.getHexString()}`);
   }
 
-  update(st: ScrollState, activeText: HTMLElement | null): void {
+  update(st: ScrollState): void {
     let k = st.chapter;
     if (st.plunging && st.u > 0.5) k = Math.min(k + 1, this.chapters.length - 1);
     if (this.pending >= 0) {
@@ -96,45 +107,5 @@ export class Rail {
     }
     this.setActive(k);
     this.el.classList.toggle('is-traveling', st.traveling);
-
-    // Give way to the words: check the berth the moment a text changes, otherwise now and then.
-    const changed = activeText !== this.lastText;
-    this.lastText = activeText;
-    if (!changed && (this.tick++ & 7) !== 0) return;
-    const want = this.berthFor(activeText);
-    if (want !== this.side) {
-      this.side = want;
-      this.place();
-    }
-  }
-
-  /** Which corner is free of the current text; the current one when both are. */
-  private berthFor(text: HTMLElement | null): 'left' | 'right' {
-    if (window.innerWidth < NARROW) return 'left';
-    if (!text) return this.side;
-    const r = text.getBoundingClientRect();
-    if (r.width === 0) return this.side;
-    const me = this.el.getBoundingClientRect();
-    const gutter = this.el.offsetLeft;
-    const w = this.el.offsetWidth;
-    // The rail's box in either corner (same height and bottom, mirrored).
-    const top = me.top - MARGIN;
-    const bottom = me.bottom + MARGIN;
-    const vertical = r.bottom > top && r.top < bottom;
-    if (!vertical) return this.side;
-    const leftFree = !(r.right > gutter - MARGIN && r.left < gutter + w + MARGIN);
-    const rightFree = !(r.right > window.innerWidth - gutter - w - MARGIN && r.left < window.innerWidth - gutter + MARGIN);
-    if (this.side === 'left' && leftFree) return 'left';
-    if (this.side === 'right' && rightFree) return 'right';
-    if (leftFree) return 'left';
-    if (rightFree) return 'right';
-    return this.side;
-  }
-
-  private place(): void {
-    const right = this.side === 'right' && window.innerWidth >= NARROW;
-    const x = right ? window.innerWidth - this.el.offsetWidth - 2 * this.el.offsetLeft : 0;
-    this.el.style.setProperty('--rail-x', `${Math.max(0, Math.round(x))}px`);
-    this.el.classList.toggle('rail--right', right);
   }
 }
