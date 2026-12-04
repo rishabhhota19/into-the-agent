@@ -24,6 +24,7 @@ import {
 } from 'three';
 import { LightShafts } from '../../atmosphere/LightShafts';
 import content from '../../content/site.json';
+import { docsLink } from '../../content/docs';
 import type { Section, SiteContent } from '../../content/types';
 import { noise1 } from '../../util/noise';
 import { BuildContext, Chapter, Grade } from '../Chapter';
@@ -83,6 +84,7 @@ export class Vault extends Chapter {
     // Each project's station opens its window instead of leaving for the site.
     section.items.forEach((it, i) => {
       texts[1 + i].link = { label: 'Open project', href: `#project:${it.slug}` };
+      texts[1 + i].docs = docsLink(it);
     });
     this.texts.push(...texts);
     this.texts.push({ t: fr[points.length - 2], align: 'center', kicker: 'the watcher', title: 'Every build is <em>watched</em>. Keep going.' });

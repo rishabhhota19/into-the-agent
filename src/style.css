@@ -95,6 +95,11 @@ body { touch-action: none; }
 .text__kicker::before { content: ''; display: inline-block; width: 28px; height: 1px; background: var(--accent); flex: none; }
 .text--right .text__kicker { flex-direction: row-reverse; }
 .text--center .text__kicker { justify-content: center; }
+/* a role's company, then its years */
+.text__lead ~ .text__body { text-wrap: pretty; }
+.text__lead { margin: 0 0 16px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); }
+.text__lead span { display: block; font-size: clamp(23px, 2.4vw, 36px); color: var(--ink); }
+.text__lead span:first-child { font-size: clamp(30px, 3.4vw, 50px); color: var(--accent); }
 /* An item's icon (src/ui/icons.ts): a glowing tile in the chamber's light above its title. */
 .text__icon {
   display: grid; place-items: center; width: 56px; height: 56px; margin: 0 0 16px;
@@ -134,6 +139,7 @@ body { touch-action: none; }
   padding: 0;
 }
 .text--right .text__tags { justify-content: flex-end; }
+.text--right .text__links { justify-content: flex-end; }
 .chip {
   white-space: nowrap;
   font-family: var(--mono);
@@ -517,6 +523,7 @@ body.is-window #stage { cursor: default; }
 .proj[hidden] { display: none; }
 .proj.is-on { opacity: 1; }
 .proj__figure { margin: 0 0 32px; }
+.proj__figure video { display: block; width: 100%; border-radius: 14px; }
 .proj__figure img { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #000; border-radius: 14px; }
 .proj__figure figcaption { margin-top: 10px; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-dim); }
 .proj__close {
@@ -621,6 +628,7 @@ body.is-window #stage { cursor: default; }
   .brand { top: 16px; left: 16px; }
   .text--left, .text--right { left: 16px; right: 16px; bottom: 12vh; text-align: left; }
   .text--right .text__body { margin-left: 0; }
+  .text--right .text__links { justify-content: flex-start; }
   .hint { left: 50%; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 
@@ -648,6 +656,8 @@ body.is-window #stage { cursor: default; }
 .text--wall .text__tags { gap: 5px; margin-top: 12px; }
 .text--wall .chip { padding: 4px 8px; }
 /* a skill's window: the work that used it, one line each */
+/* a card that is a link (a certificate): its second line needs a box, not an inline run */
+a.chip--card { display: block; }
 .proj__uses { list-style: none; padding: 0; margin: 0 0 14px; }
 .proj__uses li { display: flex; align-items: baseline; gap: 12px; margin: 0; }
 .proj__uses .text__link { margin-top: 4px; padding: 8px 0; }
@@ -659,42 +669,26 @@ body.is-window #stage { cursor: default; }
   .chip { white-space: normal; text-align: left; }
 }
 
-/* The first frame: the hero at the top left under the header, the compact top projects card at the bottom right. */
+/* The first frame: the hero at the top left under the header, the compact snapshot card at the bottom right. */
 .text--top { top: calc(96px + env(safe-area-inset-top, 0px)); bottom: auto; }
-.text--compact { max-width: min(520px, 42vw); }
-.text--compact .text__title { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.08; letter-spacing: -0.02em; }
-.text--compact { text-align: left; }
-.text__sub { margin: 8px 0 0; color: var(--accent); font-size: clamp(14px, 1.15vw, 17px); line-height: 1.35; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
-.picks { list-style: none; margin: 14px 0 0; padding: 0; }
-.pick { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
-.pick__title { margin: 0; font-weight: 500; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.2; color: var(--ink); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
-.pick__body { grid-column: 1; margin: 0; font-size: 15px; line-height: 1.4; color: rgba(240, 246, 247, 0.9); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
-.pick .pick__link { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 7px 12px 7px 14px; font-size: 13px; }
-.pick__short { display: none; }
-/* The numbers under the hero: the figure large, its few words small. */
-.facts { list-style: none; display: flex; gap: 28px; margin: 24px 0 0; padding: 0; }
-.facts li { flex: 0 1 auto; max-width: 15ch; }
-.facts__n { display: block; font-weight: 500; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; color: var(--accent); white-space: nowrap; }
-.facts__label { display: block; margin-top: 4px; font-size: 14px; line-height: 1.3; color: rgba(240, 246, 247, 0.94); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
+/* The snapshot: a short heading and three facts side by side. */
+.text--compact { width: max-content; max-width: 44vw; text-align: left; }
+.text--compact .text__title { font-size: clamp(20px, 2vw, 30px); line-height: 1.15; letter-spacing: -0.02em; }
+.snap__facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 16px 0 0; }
+.snap__facts div { display: flex; flex-flow: column-reverse; }
+.snap__facts dd { margin: 0; font-weight: 600; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.3; color: var(--ink); white-space: nowrap; }
+.snap__facts dt { font-size: clamp(13px, 1.05vw, 16px); line-height: 1.3; color: rgba(240, 246, 247, 0.9); white-space: nowrap; }
 /* Beside the compact card, the hero stops short of it at every width. */
 @media (--wide) {
   .texts:has(.text--compact.is-on) .text--top.is-on { max-width: min(560px, calc(58vw - 72px)); }
 }
-/* Phones: the hero under the header, the card at the bottom with each project's name and button; the line about
-   each only where the screen is tall enough for them and the hero. */
+/* Phones: the hero under the header, the card at the bottom, its facts in small type. */
 @media (--narrow) {
   .text--top { top: calc(160px + env(safe-area-inset-top, 0px)); bottom: auto; }
-  .text--compact { max-width: none; }
-  .text--compact .text__title { font-size: 22px; }
-  .text--compact .text__sub { font-size: 13px; margin-top: 4px; }
-  .picks { margin-top: 8px; }
-  .facts { gap: 14px; margin-top: 14px; }
-  .facts__n { font-size: 24px; }
-  .facts__label { font-size: 12px; margin-top: 2px; }
-  .pick { padding: 5px 0; }
-  .pick__title { font-size: 15px; }
-  .pick__body { display: none; }
-  .pick .pick__link { grid-row: 1; }
+  .snap__facts dd { font-size: 14px; }
+  .snap__facts dt { font-size: 13px; }
+  .text--compact { width: auto; max-width: none; }
+  .snap__facts { gap: 8px 18px; margin-top: 12px; }
   .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 14px; line-height: 1.45; margin-top: 12px; }
 }
 /* A short, wide screen (a phone on its side, 844 × 390): the hero in a smaller size, so its words end above the bottom
@@ -705,43 +699,41 @@ body.is-window #stage { cursor: default; }
     .text--top .text__kicker { margin-bottom: 8px; }
     .text--top .text__title { font-size: clamp(22px, 3.2vw, 30px); }
     .text--top .text__body { font-size: 13px; line-height: 1.4; margin-top: 8px; }
-    .facts { margin-top: 12px; gap: 18px; }
-    .facts__n { font-size: 24px; }
-    .facts__label { font-size: 12px; }
-    .pick { padding: 4px 0; }
-    .pick__body { display: none; }
-    .pick .pick__link { grid-row: 1; }
+    .snap__facts dd { font-size: 14px; }
+    .snap__facts dt { font-size: 12px; }
     .text--left, .text--right { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
+    /* a role on the right would run under the booking button: every role sits on the left here */
+    .text--right:has(.text__lead) { left: calc(24px + env(safe-area-inset-left, 0px)); right: auto; text-align: left; }
+    .text--right:has(.text__lead) .text__body { margin-left: 0; }
+    .text:has(.text__lead) { max-width: calc(100vw - 260px); }
+    .text__lead { margin-bottom: 6px; }
+    .text__lead ~ .text__body { max-width: 64ch; font-size: 14px; line-height: 1.4; margin-top: 8px; }
+    .text__lead ~ .text__tags { margin-top: 10px; }
+    .text__lead ~ .text__link { margin-top: 10px; }
+    .text--right:has(.text__lead) .text__tags { justify-content: flex-start; }
     .text__title { font-size: clamp(22px, 3.4vw, 34px); }
     .text__icon { display: none; }
   }
 }
-@media (--narrow) and (min-height: 800px) {
-  .pick__body { display: block; font-size: 14px; }
-  .pick .pick__link { grid-row: 1 / span 2; }
-}
-/* A phone without room for a row each (an iPhone with its browser bars, 375 × 667): one row of buttons, each named
-   after its project, and the hero the full width. */
-@media (--narrow) and (max-height: 700px) {
+/* A short phone (an iPhone with its browser bars, 375 × 667): the hero the full width. */
+@media (--narrow) and (max-height: 780px) {
   .text--top { max-width: none; }
-  .text--compact .text__title { font-size: 20px; }
-  .text--compact .text__sub { font-size: 12px; margin-top: 2px; }
-  .picks { display: flex; gap: 6px; }
-  .pick { display: block; padding: 0; border: 0; }
-  .pick__title, .pick__label, .pick .text__arrow { display: none; }
-  .pick__short { display: inline; }
-  .pick .pick__link { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 }
-/* A small phone (320 × 568): the hero the full width and a size smaller, the years card and the hint lower, so the
+/* A small phone (320 × 568): the hero the full width and a size smaller, the snapshot and the hint lower, so the
    hero's words end above the card. */
 @media (--narrow) and (max-height: 600px) {
-  .text--compact .text__sub { display: none; }
-  .picks { gap: 4px; }
-  .pick .pick__link { padding: 8px; font-size: 11px; }
+  .snap__facts dd { font-size: 13px; }
+  .snap__facts dt { font-size: 11px; }
+  /* a role: its company on one line, clear of the booking button */
+  .text__lead { margin-bottom: 8px; }
+  .text__lead span { font-size: 20px; }
+  .text__lead span:first-child { font-size: 26px; }
+  .text__lead ~ .text__title { font-size: 24px; }
+  .text:has(.text__lead) { max-width: none; }
+  .text__lead ~ .text__body { max-width: none; font-size: 13.5px; line-height: 1.4; margin-top: 8px; }
   .text--top .text__kicker { margin-bottom: 6px; }
   .text--top .text__title { font-size: 24px; }
   .texts:has(.text--compact.is-on) .text--top.is-on .text__body { font-size: 13px; line-height: 1.36; margin-top: 8px; }
-  .text--compact { bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
   .hint { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
 }
 
@@ -775,6 +767,11 @@ body.is-window #stage { cursor: default; }
 }
 .text.is-on .text__link::after { animation: link-glint 1.2s ease 0.7s 1 both; }
 @keyframes link-glint { to { transform: translateX(120%); } }
+/* Two links on one card: what it opens, then its docs, quieter. */
+.text__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.text__links .text__link { margin-top: 0; }
+.text__link--docs:not(:hover, :focus-visible) { background: none; }
+.proj__docs { margin: 0 0 24px; }
 .text__title-link { color: inherit; text-decoration: none; pointer-events: auto; cursor: pointer; background-image: linear-gradient(var(--accent), var(--accent)); background-size: 0% 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size 0.4s ease; }
 .text__title-link:hover { background-size: 100% 2px; }
 .chip--link { transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease; }
@@ -824,7 +821,8 @@ body.is-window .peek { opacity: 0; }
 .trio__title { margin: 0; font-weight: 500; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
 .trio__body { margin: 10px 0 14px; font-size: clamp(13px, 0.95vw, 15px); line-height: 1.45; color: rgba(240, 246, 247, 0.9); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .trio__card .text__tags { margin: 0 0 14px; }
-.trio__card .text__link { margin-top: auto; }
+.trio__card .text__link, .trio__card .text__links { margin-top: auto; }
+.trio__card .text__links .text__link { margin-top: 0; }
 .text--trio.is-on .trio__card { animation: trio-in-right 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .text--trio.is-on .trio__card:nth-child(1) { animation-delay: 0.1s; }
 .text--trio.is-on .trio__card:nth-child(2) { animation-name: trio-in-left; animation-delay: 0.25s; }
@@ -860,11 +858,25 @@ body.is-window .peek { opacity: 0; }
 }
 @media (--narrow) {
   .text--trio { display: block; top: auto; left: 16px; right: 16px; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
-  .text--trio .trio { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
-  .text--trio .trio__card { padding: 12px 14px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .text--trio .trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .text--trio .trio__card { padding: 12px 14px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  /* one under another: the wide layout's named places don't exist here, and all three landed on one */
+  .text--trio .trio__card:nth-child(n) { grid-area: auto; }
   .text--trio .trio__kicker, .text--trio .trio__body, .text--trio .trio__card .text__tags { display: none; }
-  .text--trio .trio__title { flex: 1 1 60%; font-size: 16px; }
-  .text--trio .trio__card .text__link { margin-top: 0; padding: 8px 12px; font-size: 13px; }
+  .text--trio .trio__title { flex: 1 1 100%; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .text--trio .trio__card .text__links { margin-top: 0; }
+  .text--trio .trio__card .text__links { flex-wrap: nowrap; gap: 6px; }
+  .text--trio .trio__card .text__link { margin-top: 0; padding: 9px 8px; font-size: 12px; white-space: nowrap; }
+  .text--trio .text__arrow { display: none; }
 }
+/* A phone on its side: the three in one row, title and links only. */
+@media (--wide) { @media (max-height: 600px) {
+  .text--trio { top: calc(112px + env(safe-area-inset-top, 0px)); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-template-areas: "head head head" "c1 c2 c3"; gap: 10px; }
+  .text--trio .trio__card:nth-child(n) { align-self: end; padding: 12px 14px; }
+  .text--trio .trio__kicker, .text--trio .trio__body { display: none; }
+  .text--trio .trio__title { font-size: 16px; }
+  .text--trio .trio__card .text__links { margin-top: 10px; gap: 6px; }
+  .text--trio .trio__card .text__link { padding: 8px 12px; font-size: 13px; }
+} }
 @media (prefers-reduced-motion: reduce) { .text--trio.is-on .trio__card { animation: none; } }
 

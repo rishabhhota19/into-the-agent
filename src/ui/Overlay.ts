@@ -1,5 +1,5 @@
 import { iconFor } from './icons';
-import type { Chip } from '../content/types';
+import type { Chip, Link } from '../content/types';
 import type { ScrollState } from '../scroll/VirtualScroll';
 import type { Chapter } from '../world/Chapter';
 
@@ -18,6 +18,14 @@ export function chipHtml(c: Chip | string): string {
     return `<li><a class="chip chip--link${card}" href="${esc(chip.href)}"${internal ? '' : ' target="_blank" rel="noopener"'}>${inner}</a></li>`;
   }
   return `<li class="chip${card}">${inner}</li>`;
+}
+
+/** A card's links: what it opens, then its detailed docs. One link alone stands as it is; two share a row. */
+function linksHtml(link?: Link, docs?: Link): string {
+  const pill = (l: Link, quiet = ''): string =>
+    `<a class="text__link${quiet}" href="${esc(l.href)}"${l.href.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${esc(l.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`;
+  if (link && docs) return `<div class="text__links">${pill(link)}${pill(docs, ' text__link--docs')}</div>`;
+  return link ? pill(link) : docs ? pill(docs) : '';
 }
 
 /** The HTML layer: gate, loader, brand corner, station texts, scroll hint. No meters, no counters. */
@@ -58,9 +66,7 @@ export class Overlay {
         el.style.setProperty('--accent', `#${c.accent.getHexString()}`);
         const tags = txt.tags?.length ? `<ul class="text__tags">${txt.tags.map(chipHtml).join('')}</ul>` : '';
         const internal = txt.link?.href.startsWith('#') ?? false;
-        const link = txt.link
-          ? `<a class="text__link" href="${esc(txt.link.href)}"${internal ? '' : ' target="_blank" rel="noopener"'}>${esc(txt.link.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`
-          : '';
+        const link = linksHtml(txt.link, txt.docs);
         // A card that opens something inside the descent opens it from its title too: the biggest thing on screen.
         const title = internal ? `<a class="text__title-link" href="${esc(txt.link!.href)}" tabindex="-1">${txt.title}</a>` : txt.title;
         // Cards side by side: each its own clickable title, words, chips and pill.
@@ -75,9 +81,7 @@ export class Overlay {
                   `<h3 class="trio__title">${card.link && inside ? `<a class="text__title-link" href="${href}" tabindex="-1">${esc(card.title)}</a>` : esc(card.title)}</h3>` +
                   (card.body ? `<p class="trio__body">${esc(card.body)}</p>` : '') +
                   (card.tags?.length ? `<ul class="text__tags">${card.tags.map(chipHtml).join('')}</ul>` : '') +
-                  (card.link
-                    ? `<a class="text__link" href="${href}"${inside ? '' : ' target="_blank" rel="noopener"'}>${esc(card.link.label)} <span class="text__arrow" aria-hidden="true">→</span></a>`
-                    : '') +
+                  linksHtml(card.link, card.docs) +
                   `</article>`
                 );
               })
@@ -85,26 +89,17 @@ export class Overlay {
           : '';
         const head =
           (txt.kicker ? `<p class="text__kicker mono">${esc(txt.kicker)}</p>` : '') +
+          (txt.lead ? `<p class="text__lead">${txt.lead.map((l) => `<span>${esc(l)}</span>`).join(' ')}</p>` : '') +
           iconFor(txt.slug) +
-          `<h2 class="text__title">${title}</h2>` +
-          (txt.sub ? `<p class="text__sub">${esc(txt.sub)}</p>` : '');
-        const facts = txt.facts?.length
-          ? `<ul class="facts">${txt.facts.map((f) => `<li><strong class="facts__n">${esc(f.n)}</strong> <span class="facts__label">${esc(f.label)}</span></li>`).join('')}</ul>`
-          : '';
-        const picks = txt.picks?.length
-          ? `<ul class="picks">${txt.picks
-              .map(
-                (p) =>
-                  `<li class="pick"><h3 class="pick__title">${esc(p.title)}</h3><p class="pick__body">${esc(p.body)}</p>` +
-                  `<a class="text__link pick__link" href="${esc(p.link.href)}" aria-label="${esc(`${p.link.label}: ${p.title}`)}"><span class="pick__label">${esc(p.link.label)}</span><span class="pick__short">${esc(p.short)}</span> <span class="text__arrow" aria-hidden="true">→</span></a></li>`,
-              )
-              .join('')}</ul>`
+          `<h2 class="text__title">${title}</h2>`;
+        const snapshot = txt.snapshot
+          ? `<dl class="snap__facts">${txt.snapshot.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>`
           : '';
         // What the scene writes at this stop (the chalkboard's lines), for screen readers: the picture cannot be read out.
         const drawn = txt.drawn?.length ? `<ul class="sr-only">${txt.drawn.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '';
         el.innerHTML = cards
           ? `<div class="trio__head">${head}</div>${cards}`
-          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + facts + picks + tags + link + drawn;
+          : head + (txt.body ? `<p class="text__body">${esc(txt.body)}</p>` : '') + snapshot + tags + link + drawn;
         this.texts.appendChild(el);
         this.nodes.push({ chapter: k, t: txt.t, half, el, on: false });
       }

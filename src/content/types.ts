@@ -17,7 +17,7 @@ export interface Block {
   type: 'h' | 'p' | 'list' | 'links';
   text?: string;
   items?: string[];
-  /** `links`: things to open, each an address inside the descent or on the written site. */
+  /** `links`: things to open, each an address inside the descent, or a page elsewhere (a new tab). */
   links?: Chip[];
 }
 
@@ -36,6 +36,8 @@ export interface Item {
   skills?: Chip[];
   /** A wall's cards (the skills of one group, three certificates), shown instead of `tags`. */
   chips?: Chip[];
+  /** Its detailed docs page: a path on the written site (docsLink in docs.ts makes the link). */
+  docs?: string;
   /** The work behind an achievement, for its window's link. */
   related?: Link;
 }
@@ -76,17 +78,14 @@ export interface SiteContent {
       kicker: string;
       title: string;
       body: string;
-      /** The numbers under the hero: one figure and a few words each. */
-      facts?: { n: string; label: string }[];
-      /** The top projects card beside the hero on the first frame; by project slug, its name there, the shorter name its
-       *  button carries on a small phone, and one line about it. */
-      top?: { title: string; sub: string; projects: Record<string, { name: string; short: string; about: string }> };
+      /** The card beside the hero on the first frame: his picture (a file under public/) and a few facts. */
+      snapshot?: { title: string; facts: { label: string; value: string }[] };
     };
     /** The one-glance work history: role, company, years, newest first. */
     history?: { body: string; roles: { title: string; company: string; years: string }[] };
   };
-  /** Project pictures (public/assets/projects/<slug>.*) and the credit a licensed one must carry. */
-  assets: { projects: Record<string, string>; credits?: Record<string, string> };
+  /** Project pictures and videos (public/assets/projects/<slug>.*) and the credit a licensed picture must carry. */
+  assets: { projects: Record<string, string>; credits?: Record<string, string>; videos?: Record<string, { src: string; title: string }> };
   /** The services chamber's own words: its label, intro and the stations after the pods. */
   dock: { label: string; intro: string; stations: DockStation[] };
   /** Every skill by slug, with the projects, papers and roles that list it. */

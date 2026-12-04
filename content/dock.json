@@ -1,11 +1,11 @@
 {
   "label": "Services",
-  "intro": "Building, training, consulting: intelligence embedded in the flow of work, not slideware.",
+  "intro": "Building, training and consulting: AI that helps people do their work.",
   "stations": [
     {
       "kicker": "how a build runs",
       "title": "Scoped in a call. <em>Prototyped in days. Shipped with evals.</em>",
-      "body": "A short call fixes the problem, the data and the done-condition. A working prototype lands within days, not a deck. The shipped build comes with an eval suite, documentation and a handover, so it keeps working after he leaves. Strategic foresight meets execution: today's AI trends, translated into tomorrow's edge for your business.",
+      "body": "We start with a short call to agree on the problem, the data and what done looks like. You see a working prototype within days. The finished build comes with an eval suite, documentation and a handover, so it keeps working after I leave.",
       "tags": [
         "fixed-scope builds",
         "retainers",
@@ -18,7 +18,7 @@
     },
     {
       "kicker": "the toolkit",
-      "title": "The stack he reaches for, <em>and has shipped with.</em>",
+      "title": "The tools I reach for, <em>and have shipped with.</em>",
       "body": "Python, PyTorch, LangChain and LangGraph, Google ADK, CrewAI, FastAPI and FastMCP; Unsloth, TRL, vLLM, Ollama and llama.cpp; FAISS and Redis; AWS (S3, Lambda, SageMaker, EC2, Bedrock), Azure AI Foundry, Docker.",
       "tags": [
         "python",
@@ -33,8 +33,8 @@
     },
     {
       "kicker": "credentials",
-      "title": "Published, awarded, <em>and still studying.</em>",
-      "body": "B.E. Electronics and Communication, B.M.S. College of Engineering (2023). LLM fine-tuning (DeepLearning.AI), Generative AI fundamentals (Databricks), NVIDIA Deep Learning Institute. Best Team Award at Simplilearn; published with Elsevier, Springer and IEEE, and COVID-19 work submitted to Inderscience.",
+      "title": "Still studying, <em>every day.</em>",
+      "body": "B.E. Electronics and Communication, B.M.S. College of Engineering (2023). LLM fine-tuning (DeepLearning.AI), Generative AI fundamentals (Databricks), NVIDIA Deep Learning Institute. Best Team Award at Simplilearn; published with Elsevier, Springer and IEEE, with more on the way.",
       "tags": [
         "b.e. ece · bmsce",
         "deeplearning.ai",
@@ -45,8 +45,8 @@
     },
     {
       "kicker": "why it matters",
-      "title": "Real solutions, <em>not buzzwords.</em>",
-      "body": "Every project embeds intelligence into a workflow: operational change, backed by metrics, from near-clinical-grade accuracy in healthcare to agentic workflows that cut a seven-to-ten-day process to one day. Let's turn today's AI breakthroughs into your next business differentiator.",
+      "title": "It should help <em>the people using it.</em>",
+      "body": "I measure a project by the difference it makes to someone's day: a doctor who gets a knee X-ray report in under two minutes, or a team whose seven-to-fifteen-day process now takes one. If you have a problem like that, I'd be glad to hear about it.",
       "tags": [
         "foresight",
         "execution",

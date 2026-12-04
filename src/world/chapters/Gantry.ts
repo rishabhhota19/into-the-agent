@@ -29,6 +29,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LightShafts } from '../../atmosphere/LightShafts';
+import { docsLink } from '../../content/docs';
 import type { SiteContent } from '../../content/types';
 import { fbm2, noise1 } from '../../util/noise';
 import { BuildContext, Chapter, StationText } from '../Chapter';
@@ -77,39 +78,25 @@ export class Gantry extends Chapter {
         kicker: home.hero?.kicker ?? `${site.role} · ${site.location}`,
         title: home.hero?.title ?? (rest ? `${lead} <em>${rest}</em>` : lead),
         body: home.hero?.body ?? home.now,
-        facts: home.hero?.facts,
       },
-      // Beside it on the same first frame, in the lower right corner: the top projects, each with one line and a button
-      // that opens it. The words are this site's own (hero.json); which projects, and their order, come from the content.
-      {
-        t: 0,
-        align: 'right',
-        compact: true,
-        title: home.hero?.top?.title ?? 'Top projects from <em>Rishabh</em>',
-        sub: home.hero?.top?.sub,
-        picks: best.map((p) => {
-          const own = home.hero?.top?.projects[p.slug];
-          return {
-            title: own?.name ?? p.title,
-            short: own?.short ?? p.title,
-            body: own?.about ?? p.summary,
-            link: { label: 'Open', href: `#project:${p.slug}` },
-          };
-        }),
-      },
+      // Beside it on the same first frame, in the lower right corner: a professional snapshot, a few facts (hero.json).
+      ...(home.hero?.snapshot
+        ? [{ t: 0, align: 'right' as const, compact: true, title: home.hero.snapshot.title, snapshot: home.hero.snapshot }]
+        : []),
       // The best work, straight away and all at once: the first three projects in the site's best-first order, side by
       // side on one stop, each opening its window.
       {
         t: 0.45,
         align: 'left',
         kicker: 'best work',
-        title: 'Three builds <em>that shipped.</em>',
+        title: 'My top <em>three projects.</em>',
         cards: best.map((p) => ({
           kicker: p.kicker,
           title: p.title,
           body: p.summary,
           tags: p.tags.slice(0, 3),
           link: { label: 'Open the project', href: `#project:${p.slug}` },
+          docs: docsLink(p),
         })),
       },
       // At the mouth of the shaft, before the first chamber: what is down there and how to move through it.
@@ -119,7 +106,7 @@ export class Gantry extends Chapter {
         kicker: 'before you go down',
         title: `${sections.length} chambers <em>below.</em>`,
         body:
-          'Each holds one part of his work: projects, experience, education, skills, research and more. One swipe takes you one step down; ' +
+          'Each holds one part of my work: experience, projects, education, skills, research and more. One swipe takes you one step down; ' +
           'the row at the top jumps straight to any chamber. Prefer to read? The written portfolio is one click away.',
         link: { label: 'The written portfolio', href: site.url },
       },

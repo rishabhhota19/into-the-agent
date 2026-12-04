@@ -74,7 +74,7 @@ export class Agent {
     if (open && !this.frame) {
       const f = document.createElement('iframe');
       f.src = '/agent-embed';
-      f.title = "Dumbledore, Rishabh's AI agent";
+      f.title = 'Dumbledore, my AI concierge';
       f.setAttribute('allow', '');
       f.referrerPolicy = 'same-origin';
       this.panel.appendChild(f);

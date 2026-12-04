@@ -17,26 +17,26 @@ export interface StationText {
   t: number;
   /** The content item this text is about, the same slug the written site's anchors use. */
   slug?: string;
+  /** A role's company and years, large, in place of the kicker. */
+  lead?: string[];
   align: 'left' | 'right' | 'center';
   /** Stands in the upper corner instead of the lower: one of two cards on the same stop. */
   top?: boolean;
-  /** A smaller card (the first frame's top projects card), so two fit on one stop. */
+  /** A smaller card (the first frame's snapshot card), so two fit on one stop. */
   compact?: boolean;
   kicker?: string;
   /** May contain <em> for a dimmed run. */
   title: string;
-  /** A sub-heading under the title. */
-  sub?: string;
-  /** Big numbers under the words, a few words each. */
-  facts?: { n: string; label: string }[];
-  /** A short list inside the card: a name, a line about it and a small button each (on a small phone only the button, named `short`). */
-  picks?: { title: string; short: string; body: string; link: Link }[];
+  /** His picture (a file under public/) over a few facts about him. */
+  snapshot?: { facts: { label: string; value: string }[] };
   body?: string;
   /** Chips under the body: words, or things to open. */
   tags?: (Chip | string)[];
   link?: Link;
+  /** A second, quieter link beside it: the project's detailed docs. */
+  docs?: Link;
   /** Several cards on one stop, zigzagging across the screen (the best three builds), each with its own title, words and link. */
-  cards?: { kicker?: string; title: string; body?: string; tags?: string[]; link?: Link }[];
+  cards?: { kicker?: string; title: string; body?: string; tags?: string[]; link?: Link; docs?: Link }[];
   /** What the scene itself writes at this stop (the education chalkboard), as a list only screen readers hear. */
   drawn?: string[];
 }

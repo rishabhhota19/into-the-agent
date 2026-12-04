@@ -1,40 +1,22 @@
 {
   "kicker": "Sr. AI Researcher · Simplilearn · Bengaluru",
-  "title": "I turn new AI research into <em>systems that ship.</em>",
-  "body": "AI engineer building LLM agents, RAG and medical imaging AI. Open to full-time and freelance roles.",
-  "facts": [
-    {
-      "n": "98%",
-      "label": "accurate knee X-ray AI"
-    },
-    {
-      "n": "<2 min",
-      "label": "from X-ray to doctor's report"
-    },
-    {
-      "n": "3",
-      "label": "research papers published"
-    }
-  ],
-  "top": {
-    "title": "Top projects from <em>Rishabh</em>",
-    "sub": "Nearly 4 years in industry. 6 years of AI research.",
-    "projects": {
-      "product-launch-system": {
-        "name": "Product Launch System",
-        "short": "Launch System",
-        "about": "Turns a programme sheet into print-ready artwork."
+  "title": "I turn new AI research into <em>products that ship.</em>",
+  "body": "AI engineer and researcher in healthcare and ed-tech. I build multi-agent systems, LLM applications and computer vision models, and turn them into production-ready prototypes. Published in Elsevier, IEEE and Springer. Open to full-time and freelance roles.",
+  "snapshot": {
+    "title": "Building · Training · <em>Consulting</em>",
+    "facts": [
+      {
+        "label": "in AI research & engineering",
+        "value": "3.5+ years"
       },
-      "oa-classification": {
-        "name": "Osteoarthritis X-ray AI",
-        "short": "Knee X-ray AI",
-        "about": "Grades knee X-rays. Live at Fortis Hospital."
+      {
+        "label": "highest impact first",
+        "value": "12 projects"
       },
-      "portfolio-agent": {
-        "name": "AI Portfolio Agent",
-        "short": "Dumbledore",
-        "about": "Answers recruiters on this site, for ₹0 a month."
+      {
+        "label": "3 published",
+        "value": "10 papers"
       }
-    }
+    ]
   }
 }

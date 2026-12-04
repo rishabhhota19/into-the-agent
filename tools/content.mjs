@@ -187,6 +187,12 @@ function split(raw) {
   return i < 0 ? [text, ''] : [text.slice(0, i).trim(), text.slice(i + 3).trim()];
 }
 
+/** A project's links (`links:` and LinkedIn `posts:` in its front matter), as a heading and its links. */
+const linkBlocks = (heading, posts) =>
+  Array.isArray(posts) && posts.length
+    ? [{ type: 'h', text: heading }, { type: 'links', links: posts.map((p) => ({ label: str(p.label), href: str(p.url) })) }]
+    : [];
+
 // --- sections -------------------------------------------------------------------------------------
 const projects = dir('projects').map((e) => ({
   slug: e.slug,
@@ -197,16 +203,14 @@ const projects = dir('projects').map((e) => ({
   tags: Array.isArray(e.data.tags) ? e.data.tags.map(String) : [],
   featured: Boolean(e.data.featured),
   link: { label: 'All projects', href: abs('/projects') },
-  // The full write-up, for the project window.
-  blocks: e.blocks,
+  // The full write-up, for the project window, then its links and the LinkedIn posts about it.
+  blocks: [...e.blocks, ...linkBlocks('See more', e.data.links), ...linkBlocks('On LinkedIn', e.data.posts)],
+  // Its detailed docs page on the written site, when it has one (portfolio/scripts/build-docs.mjs).
+  docs: str(e.data.docs) || undefined,
+  videoTitle: str(e.data.videoTitle),
   skills: skillList(e.data),
 }));
-// Best first: the order a recruiter should meet them in (the entry chamber's showcase is the first three).
-// Anything not listed keeps its place after these.
-const BEST = ['product-launch-system', 'oa-classification', 'portfolio-agent', 'turbotrade', 'gemma-3n-on-device', 'sales-training-chatbot',
-  'claude-health-doctor', 'ai-teddy-bear', 'news-research-tool', 'edtech-platform', 'covid-decision-support'];
-const rank = (slug) => (BEST.includes(slug) ? BEST.indexOf(slug) : BEST.length);
-projects.sort((a, b) => rank(a.slug) - rank(b.slug));
+// They come in the written site's order (`order:`), best first: the entry chamber's showcase is the first three.
 
 const publications = dir('publications').map((e) => ({
   status: str(e.data.status),
@@ -226,7 +230,7 @@ const experience = dir('experience').map((e) => ({
   slug: e.slug,
   title: `${str(e.data.title)}`,
   kicker: [str(e.data.company), [str(e.data.start), str(e.data.end)].filter(Boolean).join(' – ')].filter(Boolean).join(' · '),
-  summary: trim(firstText(e.blocks, 1), 200),
+  summary: trim(firstText(e.blocks, 1), 300), // four lines or so on the card
   body: trim(bullets(e.blocks, 3).slice(1).join(' '), 220),
   tags: [str(e.data.location)].filter(Boolean),
   featured: str(e.data.end) === 'Present',
@@ -341,11 +345,12 @@ const education = rawList(eduMd, 'education').map((raw, i) => {
 
 const certificates = rawList(eduMd, 'certifications').map((raw) => {
   let [title, issuer] = split(raw);
+  const href = raw.match(/\]\((https:[^)\s]+)\)/)?.[1]; // the certificate itself
   const year = (issuer || title).match(/\((\d{4})\)/)?.[1] ?? '';
   issuer = issuer.replace(/\s*\(\d{4}\)/, '').trim();
   title = title.replace(/\s*\(\d{4}\)/, '').trim();
   if (!issuer && title.includes(':')) [issuer, title] = title.split(':').map((s) => s.trim());
-  return { title, issuer, year };
+  return { title, issuer, year, href };
 });
 // Three to a wall, in the file's order.
 const certifications = [];
@@ -359,7 +364,7 @@ for (let i = 0; i < certificates.length; i += 3) {
     summary: '',
     body: '',
     tags: [],
-    chips: trio.map((c) => ({ label: c.title, note: [c.issuer, c.year].filter(Boolean).join(' · ') })),
+    chips: trio.map((c) => ({ label: c.title, href: c.href, note: [c.issuer, c.year].filter(Boolean).join(' · ') })),
     featured: k === 0,
   });
 }
@@ -402,11 +407,11 @@ const interests = interestsIdx >= 0 ? softBlocks[interestsIdx + 1]?.text ?? '' :
 // booking API sits behind the 2D site's bot check).
 const BOOK = abs('/?book=3d');
 const contact = [
-  { slug: 'book', title: 'Book a 30-min call', kicker: 'best', summary: 'Pick a time on his calendar; he confirms it and Google sends the Meet invite.', body: 'Weekdays, 10 am to 9 pm India time.', tags: [], featured: true, link: { label: 'Pick a time', href: BOOK } },
+  { slug: 'book', title: 'Book a 30-min call', kicker: 'best', summary: 'Pick a time that suits you; I will confirm it and Google sends the Meet invite.', body: 'Weekdays, 10 am to 9 pm India time.', tags: [], featured: true, link: { label: 'Pick a time', href: BOOK } },
   { slug: 'email', title: 'Email', kicker: 'fastest', summary: site.email, body: 'For roles, freelance builds, training and collaborations.', tags: [], featured: true, link: { label: site.email, href: `mailto:${site.email}` } },
   { slug: 'linkedin', title: 'LinkedIn', kicker: 'profile', summary: 'Connect and message.', body: '', tags: [], featured: false, link: { label: 'Open LinkedIn', href: site.linkedin } },
   { slug: 'github', title: 'GitHub', kicker: 'code', summary: 'Open-source work and this site.', body: '', tags: [], featured: false, link: { label: 'Open GitHub', href: site.github } },
-  { slug: 'resume', title: 'Résumé', kicker: 'pdf', summary: 'His résumé, as a PDF to download.', body: roles ? `Roles he fits: ${roles}` : '', tags: [], featured: false, link: { label: 'Download the résumé', href: abs(site.resume) } },
+  { slug: 'resume', title: 'Résumé', kicker: 'pdf', summary: 'My résumé, as a PDF to download.', body: roles ? `Roles that suit me: ${roles}` : '', tags: [], featured: false, link: { label: 'Download the résumé', href: abs(site.resume) } },
 ];
 
 // Project pictures: drop `public/assets/projects/<slug>.(webp|jpg|jpeg|png)` and the vault screen and project window show it.
@@ -414,6 +419,8 @@ const contact = [
 const projectsDir = path.join(here, '..', 'public', 'assets', 'projects');
 const projectImages = {};
 const projectCredits = {};
+// A project's video: `public/assets/projects/<slug>.mp4`, titled by `videoTitle` in its front matter.
+const projectVideos = {};
 for (const p of projects) {
   for (const ext of ['webp', 'jpg', 'jpeg', 'png']) {
     if (fs.existsSync(path.join(projectsDir, `${p.slug}.${ext}`))) {
@@ -423,6 +430,12 @@ for (const p of projects) {
       break;
     }
   }
+  const video = path.join(projectsDir, `${p.slug}.mp4`);
+  if (fs.existsSync(video)) {
+    const hash = crypto.createHash('sha1').update(fs.readFileSync(video)).digest('hex').slice(0, 10);
+    projectVideos[p.slug] = { src: `assets/projects/${p.slug}.mp4?v=${hash}`, title: p.videoTitle || p.title };
+  }
+  delete p.videoTitle; // build-only: it is in projectVideos now
   // A picture under licence carries its credit beside it: `public/assets/projects/<slug>.credit.txt`.
   const credit = path.join(projectsDir, `${p.slug}.credit.txt`);
   if (projectImages[p.slug] && fs.existsSync(credit)) projectCredits[p.slug] = fs.readFileSync(credit, 'utf8').trim();
@@ -432,44 +445,38 @@ for (const p of projects) {
 const pub = ({ company, start, end, ...it }) => it;
 const paper = ({ status, ...it }) => it;
 
-// The research count, from the papers' own status lines: work still in progress is counted apart from the papers
-// (a study under way is not a paper yet), and nothing is typed here that a status change would leave behind.
-const STATUS_ORDER = ['published', 'submitted', 'under review'];
+// The research count, from the papers' own status lines: nothing is typed here that a status change would leave behind.
+const STATUS_ORDER = ['published', 'presented', 'abstract accepted', 'submitted', 'in revision', 'ongoing'];
 const byStatus = {};
 for (const p of publications) byStatus[p.status.toLowerCase()] = (byStatus[p.status.toLowerCase()] ?? 0) + 1;
-const ongoing = byStatus['in progress'] ?? 0;
-const papers = publications.length - ongoing;
 const statuses = Object.entries(byStatus)
-  .filter(([k]) => k !== 'in progress')
   .sort(([a], [b]) => (STATUS_ORDER.indexOf(a) + 1 || 99) - (STATUS_ORDER.indexOf(b) + 1 || 99))
   .map(([k, n]) => `${n} ${k}`);
 const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-const researchIntro =
-  `${papers} paper${papers === 1 ? '' : 's'}${statuses.length ? ` (${andList(statuses)})` : ''}` +
-  `${ongoing ? ` and ${ongoing} ${ongoing === 1 ? 'study' : 'studies'} in progress` : ''}: medical imaging, quantum attention, decision support.`;
+const researchIntro = `${publications.length} papers: ${andList(statuses)}.`;
 
 const out = {
   site: { name: site.name, role: site.role, tagline: site.tagline, location: site.location, email: site.email, linkedin: site.linkedin, github: site.github, resume: abs(site.resume), url: site.url },
   // Which optional figures exist on disk, so the page never asks for a file that is not there.
-  assets: { projects: projectImages, credits: projectCredits },
+  assets: { projects: projectImages, credits: projectCredits, videos: projectVideos },
   home: { now: trim(nowPara, 260), wins, roles, hero, history },
   dock,
   // Every skill by slug, with the work that lists it: the skill window.
   skills: uses,
   sections: [
-    // His order (4 Dec 2026): the builds, the roles in detail, education, the skills (each opening the work that used
+    // His order (4 Dec 2026): the roles in detail, the builds, education, the skills (each opening the work that used
     // it), the papers, certificates, achievements with their stories, how he works, notes, what he sells, reach him.
+    { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Intern to Sr. AI Researcher in under 3 years.', items: experience.map(pub) },
     { id: 'projects', label: 'Projects', path: abs('/projects'), intro: `${projects.length} builds, from a hospital pipeline to the agent on this site.`, items: projects },
-    { id: 'experience', label: 'Experience', path: abs('/experience'), intro: 'Nearly 4 years in industry, from a founding team to Sr. AI Researcher.', items: experience.map(pub) },
     { id: 'education', label: 'Education', path: abs('/experience'), intro: 'An engineer by degree; everything after it, by building.', items: education },
     { id: 'skills', label: 'Skills', path: abs('/experience'), intro: `${skillCount} skills in ${technical.length} areas; ${linkedCount} open the work that used them.`, items: skills },
     { id: 'research', label: 'Research', path: abs('/publications'), intro: researchIntro, items: publications.map(paper) },
     { id: 'certifications', label: 'Certificates', path: abs('/experience'), intro: `${certificates.length} certifications, from LLM fine-tuning to the foundations.`, items: certifications },
-    { id: 'achievements', label: 'Achievements', path: abs('/experience'), intro: `${achievements.length} things he is proud of, and the stories behind them.`, items: achievements },
-    { id: 'softskills', label: 'Soft skills', path: abs('/experience'), intro: `How he works, each with its proof.${interests ? ` Off the clock: ${interests.replace(/\.$/, '')}.` : ''}`, items: softskills },
+    { id: 'achievements', label: 'Achievements', path: abs('/experience'), intro: `${achievements.length} milestones, and the stories behind them.`, items: achievements },
+    { id: 'softskills', label: 'Soft skills', path: abs('/experience'), intro: `How I work, with an example of each.${interests ? ` Off the clock: ${interests.replace(/\.$/, '')}.` : ''}`, items: softskills },
     { id: 'writing', label: 'Writing', path: abs('/blog'), intro: 'Notes from building.', items: blog },
     { id: 'services', label: dock.label || 'Services', path: abs('/'), intro: dock.intro, items: services },
-    { id: 'contact', label: 'Contact', path: abs('/'), intro: 'Hire him, book a build, or bring a problem.', items: contact },
+    { id: 'contact', label: 'Contact', path: abs('/'), intro: 'Have a role, a build or a problem in mind? I would be glad to hear about it.', items: contact },
   ],
 };
 

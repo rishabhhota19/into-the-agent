@@ -1,4 +1,5 @@
 import content from '../content/site.json';
+import { docsLink } from '../content/docs';
 import type { Item, Link, SiteContent } from '../content/types';
 import { chipHtml } from './Overlay';
 
@@ -75,13 +76,20 @@ export class ProjectWindow {
         (credit ? `<figcaption class="mono">${esc(credit)}</figcaption>` : '') +
         '</figure>'
       : '';
-    this.blocks.innerHTML = figure + (item.blocks ?? [])
+    const video = ASSETS.videos?.[item.slug];
+    const player = video
+      ? `<figure class="proj__figure"><video src="${esc(video.src)}" aria-label="${esc(video.title)}" controls playsinline preload="metadata"></video>` +
+        `<figcaption class="mono">${esc(video.title)}</figcaption></figure>`
+      : '';
+    const docs = docsLink(item);
+    const read = docs ? `<a class="text__link proj__docs" href="${esc(docs.href)}" target="_blank" rel="noopener">${esc(docs.label)} →</a>` : '';
+    this.blocks.innerHTML = read + figure + player + (item.blocks ?? [])
       .map((b) => {
         if (b.type === 'h') return `<h3>${esc(b.text ?? '')}</h3>`;
         if (b.type === 'list') return `<ul>${(b.items ?? []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
         if (b.type === 'links')
           return `<ul class="proj__uses">${(b.links ?? [])
-            .map((l) => `<li><a class="text__link" href="${esc(l.href ?? '#')}">${esc(l.label)} →</a>${l.note ? `<span class="mono">${esc(l.note)}</span>` : ''}</li>`)
+            .map((l) => `<li><a class="text__link" href="${esc(l.href ?? '#')}"${l.href?.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(l.label)} →</a>${l.note ? `<span class="mono">${esc(l.note)}</span>` : ''}</li>`)
             .join('')}</ul>`;
         return `<p>${esc(b.text ?? '')}</p>`;
       })
@@ -122,6 +130,7 @@ export class ProjectWindow {
   close(): void {
     if (!this.current) return;
     this.current = null;
+    this.blocks.querySelector('video')?.pause();
     this.root.classList.remove('is-on');
     document.body.classList.remove('is-window');
     window.setTimeout(() => {
