@@ -854,7 +854,8 @@ body.is-window .peek { opacity: 0; }
 
 @media (--wide) {
   @media (max-height: 760px) { .trio__body { -webkit-line-clamp: 3; } .text--trio .trio__card .text__tags { display: none; } }
-  @media (max-width: 900px) { .text--trio .trio__card .text__tags { display: none; } }
+  @media (max-width: 1100px) { .text--trio .trio__card .text__tags { display: none; } }
+  @media (max-width: 900px) { .trio__kicker { display: none; } }
 }
 @media (--narrow) {
   .text--trio { display: block; top: auto; left: 16px; right: 16px; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); }
