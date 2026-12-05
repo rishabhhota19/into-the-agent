@@ -881,3 +881,36 @@ body.is-window .peek { opacity: 0; }
 } }
 @media (prefers-reduced-motion: reduce) { .text--trio.is-on .trio__card { animation: none; } }
 
+
+/* The docs reader: a written docs page over the descent, in this site's colours (src/ui/DocsReader.ts). */
+.docs {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: auto;
+}
+.docs[hidden] { display: none; }
+.docs.is-on { opacity: 1; }
+.docs__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+.docs__close {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  z-index: 1;
+  appearance: none;
+  background: rgba(6, 22, 27, 0.7);
+  color: var(--ink);
+  border: 1px solid rgba(233, 241, 242, 0.3);
+  padding: 12px 16px;
+  min-height: 44px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.docs__close:hover { background: var(--ink); color: var(--bg); }
+.docs__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (--narrow) {
+  .docs__close { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 50%; transform: translateX(50%); }
+}

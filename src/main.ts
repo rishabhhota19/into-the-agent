@@ -2,6 +2,7 @@ import './style.css';
 import { addAction, startAnalytics } from './analytics';
 import { Experience } from './experience/Experience';
 import { Agent } from './ui/Agent';
+import { DocsReader } from './ui/DocsReader';
 
 /** The written site: where every visitor goes when the descent cannot run. */
 const PORTFOLIO = 'https://rishabh-hota.vercel.app/';
@@ -14,6 +15,9 @@ const status = document.getElementById('gate-status') as HTMLParagraphElement;
 startAnalytics();
 const pill = document.getElementById('ask') as HTMLAnchorElement;
 pill.addEventListener('click', () => addAction('ask_dumbledore'));
+
+// "View detailed docs" is read over the descent, never by leaving for the 2D site.
+new DocsReader();
 
 let experience: Experience | undefined;
 try {
