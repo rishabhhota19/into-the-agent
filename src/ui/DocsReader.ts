@@ -6,7 +6,7 @@ const SITE = location.hostname === 'localhost' ? 'http://localhost:3000' : 'http
 
 export class DocsReader {
   private readonly root: HTMLElement;
-  private readonly frame: HTMLIFrameElement;
+  private frame: HTMLIFrameElement | null = null;
   private readonly closeBtn: HTMLButtonElement;
   private lastFocus: HTMLElement | null = null;
   private open_ = false;
@@ -22,9 +22,8 @@ export class DocsReader {
     this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-label', 'Detailed docs');
     this.root.innerHTML =
-      '<button class="docs__close mono" type="button">← back to the descent</button><iframe class="docs__frame" title="Detailed docs"></iframe>';
+      '<button class="docs__close mono" type="button">← back to the descent</button>';
     this.closeBtn = this.root.querySelector('button') as HTMLButtonElement;
-    this.frame = this.root.querySelector('iframe') as HTMLIFrameElement;
     (document.getElementById('app') ?? document.body).appendChild(this.root);
 
     this.closeBtn.addEventListener('click', () => this.close());
@@ -57,7 +56,7 @@ export class DocsReader {
     );
     // Escape pressed while the visitor reads inside the page: the page tells us.
     window.addEventListener('message', (e) => {
-      if (e.origin === SITE && e.source === this.frame.contentWindow && (e.data as { docs?: string })?.docs === 'close') this.close();
+      if (e.origin === SITE && e.source === this.frame?.contentWindow && (e.data as { docs?: string })?.docs === 'close') this.close();
     });
     window.addEventListener('popstate', () => {
       if (this.open_) {
@@ -74,7 +73,14 @@ export class DocsReader {
   open(path: string): void {
     this.lastFocus = document.activeElement as HTMLElement | null;
     this.open_ = true;
+    // A new frame each time, given its address before it joins the page: pointing a loaded frame elsewhere adds an
+    // entry to the tab's history, and Back would then move the hidden frame instead of closing the reader.
+    this.frame?.remove();
+    this.frame = document.createElement('iframe');
+    this.frame.className = 'docs__frame';
+    this.frame.title = 'Detailed docs';
     this.frame.src = `${SITE}${path}?in=3d`;
+    this.root.appendChild(this.frame);
     this.root.hidden = false;
     document.body.classList.add('is-docs');
     requestAnimationFrame(() => this.root.classList.add('is-on'));
@@ -96,7 +102,8 @@ export class DocsReader {
     window.setTimeout(() => {
       if (this.open_) return;
       this.root.hidden = true;
-      this.frame.src = 'about:blank'; // its pictures and memory go with it
+      this.frame?.remove(); // its pictures and memory go with it
+      this.frame = null;
     }, 400);
     this.lastFocus?.focus?.({ preventScroll: true });
   }
