@@ -25,7 +25,7 @@ import { Well } from '../world/chapters/Well';
 import { Village } from '../world/village/Village';
 import { makeEnvironment, ProceduralTextures } from '../world/materials';
 import { World } from '../world/World';
-import { FpsProbe, SweepMeter } from './frameAverage';
+import { away, FpsProbe, SweepMeter } from './frameAverage';
 import { detectQuality, makeQuality, Quality, stepDown } from './Quality';
 
 const WHITE = new Color(0xffffff);
@@ -102,6 +102,8 @@ export class Experience {
   private readonly particleColor = new Color();
   private elapsed = 0;
   private probe = new FpsProbe();
+  /** The window lost focus at some moment since the last frame (the descent's watch reads it with the gap). */
+  private blurred = false;
   private readonly probeOff = new URLSearchParams(location.search).has('tier');
 
   constructor(canvas: HTMLCanvasElement) {
@@ -184,6 +186,7 @@ export class Experience {
     });
 
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('blur', () => (this.blurred = true));
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.overlay.fail('The graphics context was lost. Reload to descend again.');
@@ -285,15 +288,22 @@ export class Experience {
       // event, the state as this frame runs (some still run a frame or so a second in a hidden tab), and the
       // state as the last one ran.
       let hidden = document.hidden;
+      // And out of focus at any moment since the last frame (a covered window is still "visible": see `away`).
+      let unfocused = !document.hasFocus();
       const onHide = (): void => {
         if (document.hidden) hidden = true;
       };
+      const onBlur = (): void => {
+        unfocused = true;
+      };
       document.addEventListener('visibilitychange', onHide);
+      window.addEventListener('blur', onBlur);
       const tick = (): void => {
         const now = performance.now();
-        const u = meter.frame(now - last, hidden || document.hidden);
+        const u = meter.frame(now - last, away(now - last, hidden || document.hidden, unfocused || !document.hasFocus()));
         last = now;
         hidden = document.hidden;
+        unfocused = !document.hasFocus();
         // The route end to end, both ways, so every chamber is drawn from both sides.
         const back = u > 0.5 ? 1 - (u - 0.5) * 2 : u * 2;
         this.scroll.position = total * back;
@@ -303,6 +313,7 @@ export class Experience {
           return;
         }
         document.removeEventListener('visibilitychange', onHide);
+        window.removeEventListener('blur', onBlur);
         resolve({ average: meter.average, median: meter.median, steady: meter.steady });
       };
       requestAnimationFrame(tick);
@@ -660,7 +671,9 @@ export class Experience {
   private probeFps(): void {
     if (!this.started || this.probeOff) return;
     const raw = this.timer.getDelta();
-    if (document.hidden) {
+    const unfocused = this.blurred || !document.hasFocus();
+    this.blurred = false;
+    if (away(raw * 1000, document.hidden, unfocused)) {
       this.probe.reset();
       return;
     }

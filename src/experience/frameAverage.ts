@@ -1,3 +1,17 @@
+/** A gap this long, with the window out of focus, is the browser resting a window nobody looks at (see `away`). */
+const AWAY_GAP_MS = 500;
+
+/**
+ * Was the gap before a frame time away from the page rather than a frame? Hidden, always. Out of focus, when the gap is
+ * long: Chrome draws a window another one covers about once a second and still calls the page visible, so a visitor
+ * who opened the descent and went to another app was read as a machine at 1 fps, stepped down to the lightest tier and
+ * sent to the written site (9 Dec 2026). A short gap out of focus is a frame like any other: a window on a second
+ * screen, drawn at full rate while the visitor types elsewhere, is still measured. In focus, long gaps are the speed.
+ */
+export function away(gapMs: number, hidden: boolean, unfocused: boolean): boolean {
+  return hidden || (unfocused && gapMs >= AWAY_GAP_MS);
+}
+
 /** A frame this long, alone in a sweep, is a hitch (a shader's first use, a garbage collection), not the machine's speed. */
 const HITCH_MS = 500;
 /** A hitch is forgiven only beside at least this many ordinary frames (a third of a second at 60 Hz). */
