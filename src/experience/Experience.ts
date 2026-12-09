@@ -313,9 +313,15 @@ export class Experience {
     const c = this.chapters[i];
     await c.build(this.buildCtx);
     this.built = Math.max(this.built, i + 1);
-    // Compile its materials now, while it is still out of sight (compile reaches hidden meshes too).
+    // Compile its materials now, while it is still out of sight (compile reaches hidden meshes too), with this chamber
+    // alone in view: three.js keys every program by the scene's light counts, and those are the LIGHTS budget only
+    // while at most three neighbours show. With every built chamber in view the counts grew at each build, and each
+    // build compiled a new set of programs the descent never draws: 241 programs, 40 s behind the gate on an Intel
+    // Iris Xe in a new browser (9 Dec 2026); compile takes its lights from what is visible.
     this.world.chamberBuilt(c);
+    const shown = this.world.showOnly(c);
     this.pipeline.compile(this.scene, this.rig.camera);
+    this.world.restore(shown);
     if (c instanceof Timefold) this.village.warm(this.renderer);
     this.warmChamber(c);
   }
