@@ -91,6 +91,7 @@ export class Gantry extends Chapter {
         kicker: 'best work',
         title: 'My top <em>three projects.</em>',
         cards: best.map((p) => ({
+          slug: p.slug,
           kicker: p.kicker,
           title: p.title,
           body: p.summary,

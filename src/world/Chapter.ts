@@ -36,7 +36,7 @@ export interface StationText {
   /** A second, quieter link beside it: the project's detailed docs. */
   docs?: Link;
   /** Several cards on one stop, zigzagging across the screen (the best three builds), each with its own title, words and link. */
-  cards?: { kicker?: string; title: string; body?: string; tags?: string[]; link?: Link; docs?: Link }[];
+  cards?: { slug?: string; kicker?: string; title: string; body?: string; tags?: string[]; link?: Link; docs?: Link }[];
   /** What the scene itself writes at this stop (the education chalkboard), as a list only screen readers hear. */
   drawn?: string[];
 }
