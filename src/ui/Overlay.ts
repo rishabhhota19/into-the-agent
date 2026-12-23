@@ -62,10 +62,12 @@ export class Overlay {
       const half = Math.min(0.11, gap * 0.42);
       for (const txt of c.texts) {
         const el = document.createElement('div');
-        const long = txt.title.replace(/<[^>]*>/g, '').length > 70;
+        const letters = txt.title.replace(/<[^>]*>/g, '').length;
+        const long = letters > 70;
+        const wordy = letters > 44 && !long;
         // A wall of chips (a skill group, a trio of certificates) gets a wider, quieter card.
         const wall = (txt.tags?.length ?? 0) > 4 && txt.tags!.some((t) => typeof t !== 'string' && (t.href || t.note));
-        el.className = `text text--${txt.align}${txt.top ? ' text--top' : ''}${txt.compact ? ' text--compact' : ''}${txt.cards ? ' text--trio' : ''}${long ? ' text--long' : ''}${wall ? ' text--wall' : ''}`;
+        el.className = `text text--${txt.align}${txt.top ? ' text--top' : ''}${txt.compact ? ' text--compact' : ''}${txt.cards ? ' text--trio' : ''}${long ? ' text--long' : ''}${wordy ? ' text--wordy' : ''}${wall ? ' text--wall' : ''}`;
         el.style.setProperty('--accent', `#${c.accent.getHexString()}`);
         const tags = txt.tags?.length ? `<ul class="text__tags">${txt.tags.map(chipHtml).join('')}</ul>` : '';
         const internal = txt.link?.href.startsWith('#') ?? false;
