@@ -28,6 +28,7 @@ import { LightShafts } from '../../atmosphere/LightShafts';
 import content from '../../content/site.json';
 import { docsLink } from '../../content/docs';
 import type { Section, SiteContent } from '../../content/types';
+import { inTime } from '../../util/inTime';
 import { noise1 } from '../../util/noise';
 import { BuildContext, Chapter, Grade } from '../Chapter';
 import { DUMMY, ENTRY_POSE, entryTube, exitPit, floorWithHole, hallLights, ringSegments, sectionTexts } from '../chambers/common';
@@ -37,14 +38,8 @@ import { radialTexture } from './Gantry';
 const SPACING = 9;
 const SCREEN_Y = 2.7;
 const SCREEN_X = 3.1;
-/** The longest the loader waits for a picture; one that is later or missing leaves its screen on standby. */
+/** The longest the loader waits for the pictures once this chamber needs them; a later or missing one leaves its screen on standby. */
 const PICTURE_WAIT_MS = 4000;
-
-/** A project's picture, or null when it can't be had in time. */
-function loadPicture(url: string): Promise<Texture | null> {
-  const late = new Promise<null>((res) => setTimeout(res, PICTURE_WAIT_MS, null));
-  return Promise.race([new TextureLoader().loadAsync(url).catch(() => null), late]);
-}
 
 /**
  * The vault: a ribbed hall where every project hangs as a screen under its own
@@ -67,7 +62,7 @@ export class Vault extends Chapter {
   private sclera!: Mesh;
   private shafts?: LightShafts;
   /** Asked for as soon as the page starts, so they are here by the time this chamber is built. */
-  private readonly pictures: Promise<Texture | null>[];
+  private readonly pictures: Promise<Texture | undefined>[];
   private readonly tmp = new Vector3();
   private readonly tmpDir = new Vector3();
 
@@ -77,7 +72,7 @@ export class Vault extends Chapter {
     this.label = section.label;
     const n = section.items.length;
     const images = (content as SiteContent).assets.projects ?? {};
-    this.pictures = section.items.map((it) => (images[it.slug] ? loadPicture(images[it.slug]) : Promise.resolve(null)));
+    this.pictures = section.items.map((it) => (images[it.slug] ? new TextureLoader().loadAsync(images[it.slug]).catch(() => undefined) : Promise.resolve(undefined)));
     this.length = 14 + SPACING * n;
     const L = this.length;
     this.exit.set(0, -64, -L + 0.2);
@@ -153,7 +148,7 @@ export class Vault extends Chapter {
     // Screens: one per project, hung from its arch on two cables, turned a little toward you.
     const glow = radialTexture();
     // Waited for here, so the chamber's first off-screen draw uploads them: none may arrive during the descent.
-    const pictures = await Promise.all(this.pictures);
+    const pictures = await Promise.all(this.pictures.map((p) => inTime(p, PICTURE_WAIT_MS)));
     const bezelMat = new MeshStandardMaterial({ color: 0x0a0a0a, emissive: this.accent, emissiveIntensity: 1.2, roughness: 0.5 });
     this.section.items.forEach((it, i) => {
       const side = i % 2 === 0 ? 1 : -1;

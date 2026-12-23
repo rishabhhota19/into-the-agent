@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { BASE_FOV, makePose } from '../../camera/Rig';
 import type { Item, Section } from '../../content/types';
+import { inTime } from '../../util/inTime';
 import { clamp } from '../../util/noise';
 import type { Quality } from '../../experience/Quality';
 import type { BuildContext } from '../Chapter';
@@ -65,7 +66,7 @@ const entryOf = (it: Item): Entry => ({ degree: it.title, school: it.summary, da
 export class Board extends Hall {
   private readonly entries: Entry[];
   /** Fetched from the start, while the chambers before this one build; the board waits for it (a little) to draw. */
-  private readonly font = Promise.race([document.fonts.load(`600 64px ${CHALK_FONT}`), new Promise((r) => window.setTimeout(r, FONT_WAIT_MS))]).catch(() => undefined);
+  private readonly font = document.fonts.load(`600 64px ${CHALK_FONT}`).catch(() => undefined);
   private readonly board = new Group();
   private built = false;
   private reducedMotion = false;
@@ -130,7 +131,7 @@ export class Board extends Hall {
     this.right.crossVectors(this.ahead, new Vector3(0, 1, 0)).normalize();
     this.up.crossVectors(this.right, this.ahead).normalize();
 
-    await this.font;
+    await inTime(this.font, FONT_WAIT_MS);
     const width = this.slateWidth(ctx.quality);
     const canvas = drawSlate(this.entries, width, Math.round((width * SLATE_H) / SLATE_W));
     const map = new CanvasTexture(canvas);
