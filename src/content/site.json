@@ -12,10 +12,13 @@
   },
   "assets": {
     "projects": {
-      "oa-classification": "assets/projects/oa-classification.jpg?v=ca771600f0"
+      "product-launch-system": "assets/projects/product-launch-system.webp?v=ce3093e61c",
+      "oa-classification": "assets/projects/oa-classification.webp?v=07e3bed3b7",
+      "ai-teddy-bear": "assets/projects/ai-teddy-bear.webp?v=8b544d4f9c",
+      "portfolio-agent": "assets/projects/portfolio-agent.webp?v=14a7a3ad69"
     },
     "credits": {
-      "oa-classification": "X-ray: \"Osteoarthritis left knee\" by James Heilman, MD, Wikimedia Commons, CC BY-SA 3.0"
+      "oa-classification": "X-ray: \"Osteoarthritis left knee\" by James Heilman, MD, Wikimedia Commons, CC BY-SA 3.0\nCropped, contrast raised, marks added by hand to show what the models look for."
     },
     "videos": {
       "ai-teddy-bear": {

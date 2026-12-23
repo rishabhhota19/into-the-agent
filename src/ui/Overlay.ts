@@ -1,9 +1,12 @@
 import { iconFor } from './icons';
-import type { Chip, Link } from '../content/types';
+import content from '../content/site.json';
+import type { Chip, Link, SiteContent } from '../content/types';
 import type { ScrollState } from '../scroll/VirtualScroll';
 import type { Chapter } from '../world/Chapter';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const ASSETS = (content as SiteContent).assets;
 
 /** A chip: a word, or a card that opens something, with its second line and its count when it has them. */
 export function chipHtml(c: Chip | string): string {
@@ -75,8 +78,14 @@ export class Overlay {
               .map((card) => {
                 const href = card.link ? esc(card.link.href) : '';
                 const inside = card.link?.href.startsWith('#') ?? false;
+                const picture = card.slug ? ASSETS.projects[card.slug] : undefined;
+                const credit = card.slug ? ASSETS.credits?.[card.slug]?.split('\n')[0] : undefined;
                 return (
-                  `<article class="trio__card">` +
+                  `<article class="trio__card${picture ? ' trio__card--pic' : ''}">` +
+                  // Its picture, on screens with room beside the words (style.css), with its credit when it is licensed.
+                  (picture
+                    ? `<figure class="trio__pic"><img src="${esc(picture)}" alt="" width="1280" height="800" decoding="sync">${credit ? `<figcaption>${esc(credit)}</figcaption>` : ''}</figure>`
+                    : '') +
                   (card.kicker ? `<p class="trio__kicker mono">${esc(card.kicker)}</p>` : '') +
                   `<h3 class="trio__title">${card.link && inside ? `<a class="text__title-link" href="${href}" tabindex="-1">${esc(card.title)}</a>` : esc(card.title)}</h3>` +
                   (card.body ? `<p class="trio__body">${esc(card.body)}</p>` : '') +

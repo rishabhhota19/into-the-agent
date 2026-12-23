@@ -4,6 +4,7 @@ import {
   CircleGeometry,
   Color,
   CylinderGeometry,
+  DoubleSide,
   Group,
   InstancedMesh,
   Mesh,
@@ -18,6 +19,7 @@ import {
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
+  Texture,
   TextureLoader,
   TorusGeometry,
   Vector3,
@@ -35,6 +37,14 @@ import { radialTexture } from './Gantry';
 const SPACING = 9;
 const SCREEN_Y = 2.7;
 const SCREEN_X = 3.1;
+/** The longest the loader waits for a picture; one that is later or missing leaves its screen on standby. */
+const PICTURE_WAIT_MS = 4000;
+
+/** A project's picture, or null when it can't be had in time. */
+function loadPicture(url: string): Promise<Texture | null> {
+  const late = new Promise<null>((res) => setTimeout(res, PICTURE_WAIT_MS, null));
+  return Promise.race([new TextureLoader().loadAsync(url).catch(() => null), late]);
+}
 
 /**
  * The vault: a ribbed hall where every project hangs as a screen under its own
@@ -56,6 +66,8 @@ export class Vault extends Chapter {
   private pupil!: Group;
   private sclera!: Mesh;
   private shafts?: LightShafts;
+  /** Asked for as soon as the page starts, so they are here by the time this chamber is built. */
+  private readonly pictures: Promise<Texture | null>[];
   private readonly tmp = new Vector3();
   private readonly tmpDir = new Vector3();
 
@@ -64,6 +76,8 @@ export class Vault extends Chapter {
     this.id = section.id;
     this.label = section.label;
     const n = section.items.length;
+    const images = (content as SiteContent).assets.projects ?? {};
+    this.pictures = section.items.map((it) => (images[it.slug] ? loadPicture(images[it.slug]) : Promise.resolve(null)));
     this.length = 14 + SPACING * n;
     const L = this.length;
     this.exit.set(0, -64, -L + 0.2);
@@ -138,8 +152,8 @@ export class Vault extends Chapter {
 
     // Screens: one per project, hung from its arch on two cables, turned a little toward you.
     const glow = radialTexture();
-    const images = (content as SiteContent).assets.projects ?? {};
-    const loader = new TextureLoader();
+    // Waited for here, so the chamber's first off-screen draw uploads them: none may arrive during the descent.
+    const pictures = await Promise.all(this.pictures);
     const bezelMat = new MeshStandardMaterial({ color: 0x0a0a0a, emissive: this.accent, emissiveIntensity: 1.2, roughness: 0.5 });
     this.section.items.forEach((it, i) => {
       const side = i % 2 === 0 ? 1 : -1;
@@ -162,23 +176,22 @@ export class Vault extends Chapter {
       screen.add(frame);
       this.gems.push(frame);
 
-      const image = images[it.slug];
+      const tex = pictures[i];
       let face: Mesh;
-      if (image) {
-        // Cover the screen (crop, never stretch): a portrait X-ray keeps its proportions on a landscape screen.
-        const tex = loader.load(image, (t) => {
-          const img = t.image as { width: number; height: number };
-          const screen = W / H;
-          const pic = img.width / img.height;
-          if (pic < screen) {
-            t.repeat.set(1, pic / screen);
-            t.offset.set(0, (1 - pic / screen) / 2);
-          } else {
-            t.repeat.set(screen / pic, 1);
-            t.offset.set((1 - screen / pic) / 2, 0);
-          }
-        });
+      if (tex) {
+        // Cover the screen (crop, never stretch), whatever the picture's proportions.
+        const img = tex.image as { width: number; height: number };
+        const shape = W / H;
+        const pic = img.width / img.height;
+        if (pic < shape) {
+          tex.repeat.set(1, pic / shape);
+          tex.offset.set(0, (1 - pic / shape) / 2);
+        } else {
+          tex.repeat.set(shape / pic, 1);
+          tex.offset.set((1 - shape / pic) / 2, 0);
+        }
         tex.colorSpace = SRGBColorSpace;
+        tex.anisotropy = 4; // the screens are seen at an angle, and they carry words
         face = new Mesh(new PlaneGeometry(W, H), new MeshBasicMaterial({ map: tex }));
       } else {
         const mat = standbyMaterial(this.accent, i);
@@ -213,8 +226,11 @@ export class Vault extends Chapter {
         screen.add(cable);
       }
 
-      const halo = new Sprite(new SpriteMaterial({ map: glow, color: this.accent, blending: AdditiveBlending, transparent: true, opacity: it.featured ? 0.4 : 0.26, depthWrite: false }));
-      halo.scale.set(W * 1.9, H * 2.2, 1);
+      // A flat glow in the screen's own plane: a sprite turns to face you and cut through the picture.
+      const halo = new Mesh(
+        new PlaneGeometry(W * 1.9, H * 2.2),
+        new MeshBasicMaterial({ map: glow, color: this.accent, blending: AdditiveBlending, transparent: true, opacity: it.featured ? 0.4 : 0.26, depthWrite: false, side: DoubleSide }),
+      );
       halo.position.set(0, -drop, -0.4);
       screen.add(halo);
 
