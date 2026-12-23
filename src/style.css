@@ -121,6 +121,14 @@ body { touch-action: none; }
 .text__title em { font-style: normal; color: var(--accent); }
 /* A paper's full title: at the usual size it fills the screen and runs into the corners. */
 .text--long .text__title { font-size: clamp(24px, 2.9vw, 38px); line-height: 1.1; letter-spacing: -0.015em; }
+/* A title of four lines on the right, in a laptop's short window: at the usual size its first line runs under the booking
+   button. From about 900 px of height the size is the usual one. */
+@media (--wide) { @media (min-height: 501px) {
+  .text--right.text--wordy .text__title { font-size: min(clamp(30px, 4.6vw, 58px), 6.4vh); }
+} }
+@media (--wide) { @media (min-height: 501px) and (max-height: 620px) {
+  .text--right .text__title { font-size: min(clamp(30px, 4.6vw, 58px), 6.4vh); }
+} }
 .text__body {
   margin: 16px 0 0;
   font-size: clamp(15px, 1.3vw, 18px);
