@@ -14,13 +14,13 @@
     "test": "node --experimental-transform-types --no-warnings tools/scroll-test.mts && node --experimental-transform-types --no-warnings tools/wait-test.mts && node --experimental-transform-types --no-warnings tools/visit-test.mts"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
     "@types/three": "^0.187.0",
     "gray-matter": "^4.0.3",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }
