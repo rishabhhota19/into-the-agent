@@ -38,21 +38,7 @@ import { LightShafts } from '../atmosphere/LightShafts';
 import { fbm2, lerp, noise1, smoothstep } from '../util/noise';
 import { radialTexture } from '../world/chapters/Gantry';
 import type { Grade } from '../world/Chapter';
-
-export type Preset = 'agent' | 'xray' | 'market' | 'device' | 'swarm' | 'crystal';
-export const PRESETS: Preset[] = ['agent', 'xray', 'market', 'device', 'swarm', 'crystal'];
-
-/** Which scene a project opens with; anything unlisted gets the crystal. */
-export function presetFor(slug: string): Preset {
-  const map: Record<string, Preset> = {
-    'portfolio-agent': 'agent',
-    'oa-classification': 'xray',
-    turbotrade: 'market',
-    'gemma-3n-on-device': 'device',
-    'collaterals-agent': 'swarm',
-  };
-  return map[slug] ?? 'crystal';
-}
+import type { Preset } from './presets';
 
 interface Built {
   group: Group;
@@ -68,12 +54,16 @@ const DUMMY = new Object3D();
 /**
  * The project window's world: its own small scene, rendered through the same
  * pipeline as the descent while a window is open, driven by the window's scroll.
+ * Each scene is built once, behind the gate, and kept: closing a window only takes its scene
+ * out of view. Thrown away, it took its compiled shaders with it, and every opening built and
+ * compiled it again after the gate, and left its glow pictures on the graphics card.
  */
 export class ProjectStage {
   readonly scene = new Scene();
   readonly camera: PerspectiveCamera;
   readonly grade: Grade = { shadow: new Color(0x0a2a33), highlight: new Color(0xf2e6d2), saturation: 0.95 };
   private built?: Built;
+  private readonly kept = new Map<Preset, Built>();
   private shafts?: LightShafts;
 
   constructor(aspect: number, env: Texture) {
@@ -95,7 +85,8 @@ export class ProjectStage {
 
   open(preset: Preset): void {
     this.close();
-    const b = BUILDERS[preset]();
+    const b = this.kept.get(preset) ?? BUILDERS[preset]();
+    this.kept.set(preset, b);
     this.scene.add(b.group);
     this.built = b;
   }
@@ -103,12 +94,6 @@ export class ProjectStage {
   close(): void {
     if (!this.built) return;
     this.scene.remove(this.built.group);
-    this.built.group.traverse((o) => {
-      const m = o as Mesh;
-      if (m.geometry) m.geometry.dispose();
-      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
-      for (const mat of mats) mat.dispose();
-    });
     this.built = undefined;
   }
 

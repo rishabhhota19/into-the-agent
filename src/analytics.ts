@@ -4,6 +4,11 @@
  * visit, and this page's time counts. Runs only when the page is served at the portfolio's own
  * address (/3d): at its own address the analytics Worker refuses the origin and the site's routes
  * are not there. Nothing the visitor typed is ever sent.
+ *
+ * The site takes a report or a ping only with the visit's token, which it gives once per tab behind its bot check
+ * (/api/visit/start). This page has no bot check of its own (it would need a looser script policy here), so it uses the
+ * token the tab already has: from the written pages, or from Dumbledore's frame once he is opened. A tab that holds
+ * none sends nothing, since the server would refuse it; Umami and Cloudflare still count the page view.
  */
 
 const SITE = 'https://rishabh-hota.vercel.app';
@@ -27,6 +32,7 @@ interface Saved {
   language: string;
   timezone: string;
   activeMs: number;
+  token?: string;
 }
 
 let visit: Saved | null = null;
@@ -61,14 +67,19 @@ function utmTags(): string {
     .slice(0, 200);
 }
 
+/**
+ * The visit as it is stored now. Dumbledore's frame keeps the same one (same tab, same storage), so every read starts
+ * from storage and every change is saved at once: from a copy held here, each side would write over what the other had
+ * added (a question asked in the chat, the token). Without storage (private mode) the copy in memory is the visit.
+ */
 function current(): Saved {
+  try {
+    visit = (JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Saved | null) ?? visit;
+  } catch {
+    // unreadable: go on with the copy in memory
+  }
   if (!visit) {
-    try {
-      visit = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Saved | null;
-    } catch {
-      visit = null;
-    }
-    visit ??= {
+    visit = {
       sessionId: crypto.randomUUID(),
       startedAt: new Date().toISOString(),
       pages: [],
@@ -120,8 +131,8 @@ function setVisible(visible: boolean): void {
 function ping(): void {
   const v = current();
   const page = v.pages[v.pages.length - 1];
-  if (!page || document.visibilityState !== 'visible' || Date.now() - lastMoved > IDLE_AFTER) return;
-  const body = JSON.stringify({ sessionId: v.sessionId, page, first: !pinged, referrer: v.referrer, utm: v.utm });
+  if (!page || !v.token || document.visibilityState !== 'visible' || Date.now() - lastMoved > IDLE_AFTER) return;
+  const body = JSON.stringify({ sessionId: v.sessionId, token: v.token, page, first: !pinged, referrer: v.referrer, utm: v.utm });
   pinged = true;
   const viaSite = (): void => {
     fetch('/api/visit/live', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
@@ -135,7 +146,7 @@ function sendVisit(): void {
   const { activeMs, ...rest } = current();
   const activeSeconds = Math.round(activeMs / 1000);
   const changed = `${rest.pages.length}:${rest.actions.length}:${Math.floor(activeSeconds / 30)}`;
-  if (changed === lastSent || rest.pages.length === 0) return;
+  if (changed === lastSent || rest.pages.length === 0 || !rest.token) return;
   lastSent = changed;
   const body = JSON.stringify({ ...rest, activeSeconds });
   const sent = navigator.sendBeacon?.('/api/visit', new Blob([body], { type: 'application/json' }));
@@ -158,6 +169,9 @@ function beacons(): void {
     'data-website-id': UMAMI_WEBSITE_ID,
     'data-domains': 'rishabh-hota.vercel.app',
     'data-do-not-track': 'true',
+    // Addresses without what follows ? or #, as on the written site and as its privacy page says.
+    'data-exclude-search': 'true',
+    'data-exclude-hash': 'true',
   });
 }
 

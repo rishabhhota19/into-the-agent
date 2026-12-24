@@ -8,8 +8,8 @@ repo: https://github.com/rishabhhota19/portfolio — `CLAUDE.md`, `docs/handoff/
 
 - Clone this repo **next to** `portfolio/`: `tools/content.mjs` reads `../portfolio/content` (projects, papers, roles,
   services) and writes `src/content/site.json` before every dev run and build.
-- `npm ci`, `npm run dev` (port 5177), `npm run build`, `npm test` (the scroll's behaviour, `tools/scroll-test.mts`, in
-  Node). CI (`.github/workflows/ci.yml`) runs the typecheck, the test and the build on every push. Add `?tier=full`
+- `npm ci`, `npm run dev` (port 5177), `npm run build`, `npm test` (in Node: the scroll's behaviour, the loader's waits,
+  the visit report and the project scenes, `tools/*-test.mts`). CI (`.github/workflows/ci.yml`) runs the typecheck, the test and the build on every push. Add `?tier=full`
   (any `tier`) to the URL in tests to skip the speed gate.
 - The gate has no button: it measures (a warm pass, one sweep, a predicted rung) and opens by itself; a test waits for
   `#gate.is-off`. Measured 20 Nov 2026 on an M1 Pro: the descent begins ~6 s after navigation on the live site.
@@ -45,4 +45,11 @@ repo: https://github.com/rishabhhota19/portfolio — `CLAUDE.md`, `docs/handoff/
 - His rule: inside the descent 60 fps and no frame over 50 ms, measured on the live site in real Chrome
   (`tools/perf.py <url>`: it waits for `#gate.is-off` and finds chambers by id). Nothing in a frame allocates;
   CSS animations move only transform and opacity.
+- A project's window opens with a scene of its own, by slug (`src/windows/presets.ts`; anything unlisted gets the crystal).
+  Each scene is built and drawn once behind the gate and kept. A renamed project needs its line there renamed.
+- The visit (`src/analytics.ts`) is one object in sessionStorage, shared with the written pages and with Dumbledore's
+  frame: read it from storage and save every change at once. Its pings and report go out only once the tab holds the
+  site's visit token, which the written pages or Dumbledore's frame ask for: this page's script policy has no room for
+  the bot check. So a visit that begins here and never opens Dumbledore is counted by Umami and Cloudflare only.
+- A production build stops when it cannot read the portfolio's content, instead of publishing older words.
 - Project pictures: `public/assets/projects/<slug>.(jpg|webp)` + `<slug>.credit.txt` for a licensed picture.
