@@ -10,6 +10,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # three.js has no stable minor: each 0.x release may change shaders, colours or passes, and with them the picture
+      # and the frame rate that were measured here. Moved on purpose, with a look at every chamber.
+      - dependency-name: three
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
