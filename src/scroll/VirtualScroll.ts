@@ -211,6 +211,11 @@ export class VirtualScroll {
     this.touched = true;
   }
 
+  /** Nothing under way: the descent stands exactly where it was heading. */
+  get atRest(): boolean {
+    return !this.traveling && this.position === this.target;
+  }
+
   /**
    * Hold the step under way where it is (a window opened over the descent) and let it carry on from there later:
    * left running, its clock ran on behind the window and the camera snapped to the stop when the window closed.

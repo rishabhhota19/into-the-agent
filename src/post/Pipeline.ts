@@ -19,10 +19,18 @@ class HalfBloom extends UnrealBloomPass {
 /** scene → bloom → travel smear → look → tone map / sRGB. */
 export class Pipeline {
   private composer!: EffectComposer;
-  private renderPass!: RenderPass;
-  private bloom!: UnrealBloomPass;
-  private travel!: ShaderPass;
-  private look!: ShaderPass;
+  /**
+   * The passes, made once and kept through every change of tier: only the frame they draw into is made anew. Made anew
+   * themselves, the old ones stayed on the graphics card with their buffers, and the new ones compiled mid-descent.
+   */
+  private readonly renderPass: RenderPass;
+  private readonly bloom = new HalfBloom(new Vector2(1, 1), 0.48, 0.72, 0.8);
+  private readonly travel = new ShaderPass(TravelShader);
+  private readonly look = new ShaderPass(LookShader);
+  private readonly output = new OutputPass();
+  // Every tier gets SMAA on the final image. Hardware MSAA is never used with bloom: resolving a multisampled
+  // half-float target put NaNs into the bloom on Intel/D3D11 and blacked out the frame.
+  private readonly smaa = new SMAAPass();
   private quality: Quality;
   /** Render scale: the passes draw at this fraction of the canvas and the last pass fills it. */
   private scale = 1;
@@ -31,11 +39,13 @@ export class Pipeline {
 
   constructor(
     private readonly renderer: WebGLRenderer,
-    private scene: Scene,
-    private camera: PerspectiveCamera,
+    scene: Scene,
+    camera: PerspectiveCamera,
     quality: Quality,
   ) {
     this.quality = quality;
+    this.renderPass = new RenderPass(scene, camera);
+    this.travel.enabled = false;
     this.build();
   }
 
@@ -50,25 +60,11 @@ export class Pipeline {
     this.composer.setPixelRatio(this.quality.dpr);
     this.composer.setSize(width, height);
 
-    this.renderPass = new RenderPass(this.scene, this.camera);
-    this.composer.addPass(this.renderPass);
-
-    this.bloom = new HalfBloom(new Vector2(Math.ceil(width / 2), Math.ceil(height / 2)), 0.48, 0.72, 0.8);
     this.bloom.enabled = this.quality.bloom;
-    this.composer.addPass(this.bloom);
-
-    this.travel = new ShaderPass(TravelShader);
-    this.travel.enabled = false;
-    this.composer.addPass(this.travel);
-
-    this.look = new ShaderPass(LookShader);
     this.look.uniforms.uWobble.value = this.quality.reducedMotion ? 0 : 1;
-    this.composer.addPass(this.look);
-
-    this.composer.addPass(new OutputPass());
-    // Every tier gets SMAA on the final image. Hardware MSAA is never used with bloom: resolving a
-    // multisampled half-float target put NaNs into the bloom on Intel/D3D11 and blacked out the frame.
-    if (this.quality.msaa === 0) this.composer.addPass(new SMAAPass());
+    // Adding a pass sizes its own buffers to the frame; a buffer whose size changes frees the old one.
+    for (const pass of [this.renderPass, this.bloom, this.travel, this.look, this.output]) this.composer.addPass(pass);
+    if (this.quality.msaa === 0) this.composer.addPass(this.smaa);
   }
 
   /** Render another scene through the same passes (the project window). */
@@ -79,9 +75,6 @@ export class Pipeline {
 
   setQuality(q: Quality): void {
     this.quality = q;
-    // Keep whatever scene is showing (the window's, mid-visit) across the rebuild.
-    this.scene = this.renderPass.scene;
-    this.camera = this.renderPass.camera as PerspectiveCamera;
     this.composer.dispose();
     this.build();
   }

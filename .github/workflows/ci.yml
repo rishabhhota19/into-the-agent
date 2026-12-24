@@ -1,4 +1,4 @@
-# Every push and pull request: the types, the scroll behaviour (tools/scroll-test.mts) and a production build.
+# Every push and pull request: the types, the behaviour tests (tools/*-test.mts) and a production build.
 # No secrets and no deploy here: Vercel deploys main by itself. The build reads the portfolio's public content
 # (tools/content.mjs clones it, and keeps the committed src/content/site.json if the clone fails).
 name: CI
@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

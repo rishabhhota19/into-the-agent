@@ -14,7 +14,8 @@ const OUT = path.join(here, '..', 'src', 'content', 'site.json');
 
 // On a build machine the portfolio checkout is not beside this one: fetch just its content folder from
 // the public repo (a shallow, sparse clone into a gitignored folder). If even that fails, the committed
-// site.json stands.
+// site.json stands, except for the live site: that build stops, and the version that is live stays up, instead of
+// being replaced by one with older words that says it succeeded.
 if (!fs.existsSync(path.join(ROOT, 'site.json'))) {
   const clone = path.join(here, 'portfolio-src');
   try {
@@ -24,6 +25,10 @@ if (!fs.existsSync(path.join(ROOT, 'site.json'))) {
     ROOT = path.join(clone, 'content');
     console.log(`content: reading the portfolio repo at ${path.relative(process.cwd(), ROOT)}`);
   } catch (err) {
+    if (process.env.VERCEL_ENV === 'production') {
+      console.error(`content: the portfolio could not be cloned (${err?.message ?? err}); not publishing older words`);
+      process.exit(1);
+    }
     if (fs.existsSync(OUT)) {
       console.log(`content: portfolio not found and the clone failed (${err?.message ?? err}); keeping ${path.relative(process.cwd(), OUT)}`);
       process.exit(0);
@@ -221,7 +226,7 @@ const publications = dir('publications').map((e) => ({
   body: trim(bullets(e.blocks, 3).slice(1).join(' '), 200),
   tags: [],
   featured: str(e.data.status) === 'Published',
-  link: str(e.data.link) ? { label: 'Read the paper', href: str(e.data.link) } : { label: 'All research', href: abs('/publications') },
+  link: str(e.data.link) ? { label: str(e.data.linkLabel) || 'Read the paper', href: str(e.data.link) } : { label: 'All research', href: abs('/publications') },
   blocks: e.blocks,
   skills: skillList(e.data),
 }));
@@ -250,7 +255,8 @@ const history = {
   roles: experience.map((e) => ({ title: e.title, company: e.company, years: years(e.start, e.end) })),
 };
 
-const blog = dir('blog').map((e) => ({
+// A draft (`draft: true`) stays off this site as it does off the written one.
+const blog = dir('blog').filter((e) => !e.data.draft).map((e) => ({
   slug: e.slug,
   title: str(e.data.title),
   kicker: ['Writing', e.data.date ? new Date(e.data.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · '),
@@ -438,7 +444,7 @@ for (const p of projects) {
   delete p.videoTitle; // build-only: it is in projectVideos now
   // A picture under licence carries its credit beside it: `public/assets/projects/<slug>.credit.txt`.
   const credit = path.join(projectsDir, `${p.slug}.credit.txt`);
-  if (projectImages[p.slug] && fs.existsSync(credit)) projectCredits[p.slug] = fs.readFileSync(credit, 'utf8').trim();
+  if (projectImages[p.slug] && fs.existsSync(credit)) projectCredits[p.slug] = read(credit).trim();
 }
 
 // Build-only fields stay out of the file.

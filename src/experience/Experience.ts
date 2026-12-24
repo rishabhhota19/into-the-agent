@@ -9,7 +9,8 @@ import { VirtualScroll } from '../scroll/VirtualScroll';
 import { Overlay } from '../ui/Overlay';
 import { Rail } from '../ui/Rail';
 import { ProjectWindow } from '../ui/ProjectWindow';
-import { presetFor, ProjectStage, PRESETS } from '../windows/ProjectStage';
+import { presetFor, PRESETS } from '../windows/presets';
+import { ProjectStage } from '../windows/ProjectStage';
 import type { Atmosphere } from '../world/World';
 import type { BuildContext, Chapter } from '../world/Chapter';
 import { Archive } from '../world/chapters/Archive';
@@ -189,6 +190,10 @@ export class Experience {
     window.addEventListener('blur', () => (this.blurred = true));
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      // The browser took the graphics card back (phones do, from a tab left in the background). What is on it was drawn
+      // once, behind the gate, so the descent cannot go on from here.
+      this.window.close();
+      this.stop();
       this.overlay.fail('The graphics context was lost. Reload to descend again.');
     });
   }
@@ -345,14 +350,6 @@ export class Experience {
     const shown = this.world.showOnly(c);
     c.poseAt(0, this.pose);
     this.rig.update(0, this.pose, 0, 0, true);
-    // Culling off for this one draw: what the entry pose cannot see is uploaded all the same.
-    const culled: Object3D[] = [];
-    c.group.traverse((o) => {
-      if (o.frustumCulled) {
-        o.frustumCulled = false;
-        culled.push(o);
-      }
-    });
     // Its shadow maps are drawn once, now; from here they are kept, unless the chamber asks again.
     c.group.traverse((o) => {
       const l = o as DirectionalLight;
@@ -363,13 +360,24 @@ export class Experience {
     });
     const target = this.renderer.getRenderTarget();
     this.renderer.setRenderTarget(this.warmTarget);
-    this.renderer.render(this.scene, this.rig.camera);
+    this.drawWhole(c.group, () => this.renderer.render(this.scene, this.rig.camera));
     this.renderer.setRenderTarget(target);
-    for (const o of culled) o.frustumCulled = true;
     this.world.restore(shown);
   }
 
-  /** The six project stages, built and drawn once off-screen, so the first window opens without a pause. */
+  /** Draw with culling off under `root`: what this pose cannot see is uploaded all the same. */
+  private drawWhole(root: Object3D, draw: () => void): void {
+    const culled: Object3D[] = [];
+    root.traverse((o) => {
+      if (!o.frustumCulled) return;
+      o.frustumCulled = false;
+      culled.push(o);
+    });
+    draw();
+    for (const o of culled) o.frustumCulled = true;
+  }
+
+  /** The six project scenes, built and drawn whole once off-screen, so no window opens with a pause. */
   private warmStage(): void {
     if (this.stageWarmed) return;
     this.stageWarmed = true;
@@ -378,7 +386,7 @@ export class Experience {
     for (const preset of PRESETS) {
       this.stage.open(preset);
       this.stage.update(0.3, 0.016, 1);
-      this.renderer.render(this.stage.scene, this.stage.camera);
+      this.drawWhole(this.stage.scene, () => this.renderer.render(this.stage.scene, this.stage.camera));
     }
     this.stage.close();
     this.renderer.setRenderTarget(target);
@@ -404,9 +412,10 @@ export class Experience {
   async travelTo(k: number, slug?: string): Promise<void> {
     const c = this.chapters[k];
     if (!c || this.stopped || !this.started) return;
+    const mine = ++this.request;
     this.window.close(); // and its onClose brings the descent back: closeProject alone left the window on screen
     for (let i = 0; i <= k; i++) await this.build(i);
-    if (this.stopped) return;
+    if (this.stopped || mine !== this.request) return;
     this.scroll.travel(k, c.texts.find((x) => slug && x.slug === slug)?.t ?? c.texts[0]?.t ?? 0);
   }
 
@@ -570,6 +579,7 @@ export class Experience {
    * texts and the rail behind the window are out of reach.
    */
   private show(item: Item, next: Link | null): void {
+    this.request++;
     this.stage.open(presetFor(item.slug));
     this.stage.resize(window.innerWidth / window.innerHeight);
     this.window.open(item, next);
@@ -584,22 +594,24 @@ export class Experience {
     this.peek?.classList.remove('is-on');
   }
 
-  /** Warp to the vault, then open this project's window when the travel has landed. */
+  /** Counts what moves the visitor or opens a window: whatever waited for an earlier one is out of date. */
+  private request = 0;
+
+  /**
+   * Warp to the vault, then open this project's window when the travel has landed there: not over another chamber if the
+   * visitor (or the chat) went on meanwhile. The wait has no time limit: a tab in the background draws nothing, so the
+   * travel lands only once it is seen again.
+   */
   async goToProject(slug: string): Promise<void> {
     const k = this.chapters.findIndex((c) => c.id === 'projects');
     if (k < 0 || !this.started || this.window.slug === slug) return; // already showing it: a follow-up question shouldn't flicker
-    await this.travelTo(k);
-    await new Promise<void>((resolve) => {
-      const started = performance.now();
-      const tick = (): void => {
-        if (this.stopped) return resolve();
-        if (!this.scroll.state.traveling && this.scroll.state.chapter === k) return resolve();
-        if (performance.now() - started > 8000) return resolve();
-        window.setTimeout(tick, 120);
-      };
-      tick();
-    });
-    if (!this.stopped) this.openProject(slug);
+    const travel = this.travelTo(k);
+    const mine = this.request; // the number that travel took
+    await travel;
+    const current = (): boolean => !this.stopped && mine === this.request;
+    const there = (): boolean => !this.scroll.state.traveling && this.scroll.state.chapter === k;
+    while (current() && !there() && !this.scroll.atRest) await new Promise((r) => window.setTimeout(r, 120));
+    if (current() && there()) this.openProject(slug);
   }
 
   closeProject(): void {

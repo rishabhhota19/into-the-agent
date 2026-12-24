@@ -42,6 +42,7 @@ export class Overlay {
   private readonly texts = document.getElementById('texts') as HTMLDivElement;
   private readonly nodes: { chapter: number; t: number; half: number; el: HTMLElement; on: boolean }[] = [];
   private hintShown = false;
+  private failed = false;
   /** Fired for every link that points inside the descent (`#project:`, `#item:`, `#skill:`, `#go:`, `#ask`). */
   onLink?: (href: string) => void;
 
@@ -125,9 +126,11 @@ export class Overlay {
 
   /** The descent is ready: the gate opens by itself (there is nothing to click), the brand corner comes on. */
   ready(onStart: () => void): void {
+    if (this.failed) return;
     this.status.textContent = 'descending';
     this.bar.style.width = '100%';
     window.setTimeout(() => {
+      if (this.failed) return;
       // Faded out and out of reach: its link no longer takes keyboard focus or a click.
       this.gate.classList.add('is-off');
       this.gate.inert = true;
@@ -149,9 +152,13 @@ export class Overlay {
     this.texts.inert = covered;
   }
 
+  /** The descent cannot run, or cannot go on: the gate says so, closed again if it had opened, and stays closed. */
   fail(message: string): void {
+    this.failed = true;
     this.status.textContent = 'unavailable';
     this.note.textContent = message;
+    this.gate.inert = false;
+    this.gate.classList.remove('is-off');
   }
 
   update(st: ScrollState, touched: boolean): void {

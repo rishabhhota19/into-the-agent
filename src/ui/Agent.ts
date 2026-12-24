@@ -26,6 +26,8 @@ export class Agent {
   private frame: HTMLIFrameElement | null = null;
   private ready = false;
   private open = false;
+  /** Where the visitor is: told to the chat on every move, and to a frame made later as its first word. */
+  private at = '';
   private readonly queue: ToChat[] = [];
 
   constructor(
@@ -79,6 +81,7 @@ export class Agent {
       f.referrerPolicy = 'same-origin';
       this.panel.appendChild(f);
       this.frame = f;
+      if (this.at) this.post({ type: 'page', path: this.at });
     }
     this.open = open;
     this.panel.classList.toggle('is-open', open);
@@ -96,7 +99,7 @@ export class Agent {
 
   /** Tell the chat where the visitor is, so a turn is logged against the right place. */
   page(path: string): void {
-    if (!this.frame) return;
+    this.at = path;
     this.post({ type: 'page', path });
   }
 
