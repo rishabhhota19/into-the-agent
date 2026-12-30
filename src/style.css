@@ -302,7 +302,11 @@ body.is-window .ask { right: calc(140px + env(safe-area-inset-right, 0px)); }
     left: 0;
     bottom: 0;
     width: auto;
-    height: 52vh;
+    /* At least 26rem (or most of a very small screen): below that the chat had room for its header and its ready-made
+       questions, and the field to type in fell out of the window. dvh: what the browser's own bars leave. */
+    height: 66vh;
+    height: max(66dvh, min(26rem, 88dvh));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     border-radius: 26px 26px 0 0;
   }
   body.is-agent .hint { opacity: 0; }
